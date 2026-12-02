@@ -394,8 +394,7 @@ function expCsv(){const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;retu
  L('tx').forEach(r=>o.push(['Pengeluaran',r.date,r.week,cn(r.cat)+(r.note?' - '+r.note:''),r.method,r.amt]));
  L('tf').forEach(r=>o.push(['Tukar',r.date,mon(r.date),r.from+'->'+r.to+' admin '+(r.fee||0),'',r.amt]));
  L('close').forEach(c=>{const a=alloc(c);o.push(['Tutup Buku','',c.week,'Skincare '+a[0]+' / Cadangan '+a[1],'Real C'+c.rc+' S'+c.rs,c.rc+c.rs])});
- dl('laporan-'+td()+'.csv',o.map(r=>r.map(q).join(',')).join('
-'),'text/csv')}
+ dl('laporan-'+td()+'.csv',o.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
 init();
 </script>
 </body>
