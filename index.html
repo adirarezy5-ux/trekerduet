@@ -587,7 +587,7 @@ function pools(){
   L('close').forEach(c=>ws.add(c.week));
   ws.forEach(w=>{const a=splitSaving(weekSavedTotal(w));sk+=a[0];rs+=a[1]});
   L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});
-  L('gtx').forEach(g=>{if(g.amt>0){g.pool==='skin'?sk-=g.amt:rs-=g.amt}});
+  L('gtx').forEach(g=>{if(g.pool==='skin')sk-=g.amt;else if(g.pool==='reserve')rs-=g.amt;});
   L('emg').forEach(e=>{if(e.pool==='skin')sk-=e.amt;else rs-=e.amt});
   return{sk,rs};
 }
