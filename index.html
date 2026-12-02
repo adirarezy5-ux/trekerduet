@@ -3,93 +3,275 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6366f1">
 <title>SanguTracker — Manajemen Uang Sangu</title>
+<!-- Custom SVG Favicon (Mengganti Ikon Globe Default di Tab Browser) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 22a6 6 0 0 1 6-6h22a4 4 0 0 1 4 4v4H20a4 4 0 0 0 0 8h28a4 4 0 0 1 4 4v8a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V22z' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M23 41l7-7 5 5 9-9' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='38' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 22a6 6 0 0 1 6-6h22a4 4 0 0 1 4 4v4H20a4 4 0 0 0 0 8h28a4 4 0 0 1 4 4v8a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V22z' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M23 41l7-7 5 5 9-9' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
+/* ===== TEMA: SOFT AURORA FINTECH (COZY, PASTEL VIBRANT, LIGHT & DARK) ===== */
 :root{
-  --bg:#f3f5fb;--c:#ffffff;--c2:#f8fafc;--t:#0f172a;--m:#64748b;
-  --p:#4f46e5;--p2:#10b981;--p-soft:rgba(79,70,229,.12);
-  --g:#15803d;--g-soft:rgba(21,128,61,.12);
-  --w:#d97706;--w-soft:rgba(217,119,6,.12);
-  --r:#dc2626;--r-soft:rgba(220,38,38,.12);
-  --b:#e2e8f0;--sh:0 4px 20px rgba(15,23,42,.05)
+  --bg:#f6f7fc;
+  --c:#ffffff;
+  --c2:#f8fafd;
+  --t:#1e293b;
+  --m:#64748b;
+  --p:#6366f1;
+  --p2:#34d399;
+  --p3:#f472b6;
+  --p-soft:rgba(99,102,241,.11);
+  --g:#059669;
+  --g-soft:rgba(16,185,129,.13);
+  --w:#d97706;
+  --w-soft:rgba(245,158,11,.14);
+  --r:#e11d48;
+  --r-soft:rgba(244,63,94,.12);
+  --b:#e6ebf5;
+  --sh:0 6px 24px rgba(99,102,241,.06), 0 1px 3px rgba(15,23,42,.03);
+  --sh-hover:0 10px 30px rgba(99,102,241,.11);
+  --glass:rgba(255,255,255,.84);
+  --dot:rgba(99,102,241,.07);
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --bg:#0b0f19;--c:#131927;--c2:#192133;--t:#f1f5f9;--m:#94a3b8;
-    --p:#818cf8;--p2:#34d399;--p-soft:rgba(129,140,248,.16);
-    --g:#4ade80;--g-soft:rgba(74,222,128,.14);
-    --w:#fbbf24;--w-soft:rgba(251,191,36,.14);
-    --r:#f87171;--r-soft:rgba(248,113,113,.15);
-    --b:#232d42;--sh:0 6px 24px rgba(0,0,0,.35)
+    --bg:#0d1220;
+    --c:#151d30;
+    --c2:#1b253d;
+    --t:#f1f5f9;
+    --m:#94a3b8;
+    --p:#818cf8;
+    --p2:#5eead4;
+    --p3:#f9a8d4;
+    --p-soft:rgba(129,140,248,.16);
+    --g:#34d399;
+    --g-soft:rgba(52,211,153,.15);
+    --w:#fbbf24;
+    --w-soft:rgba(251,191,36,.15);
+    --r:#fb7185;
+    --r-soft:rgba(251,113,133,.16);
+    --b:#24304a;
+    --sh:0 8px 28px rgba(0,0,0,.35);
+    --sh-hover:0 12px 34px rgba(0,0,0,.48);
+    --glass:rgba(21,29,48,.84);
+    --dot:rgba(129,140,248,.08);
   }
 }
+
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--t);padding-bottom:84px}
+body{
+  margin:0;
+  font:15px/1.5 'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(129,140,248,.14) 0%, transparent 36%),
+    radial-gradient(circle at 88% 14%, rgba(94,234,212,.14) 0%, transparent 34%),
+    radial-gradient(circle at 80% 88%, rgba(251,182,206,.12) 0%, transparent 38%),
+    radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+  background-attachment: fixed;
+  color:var(--t);
+  padding-bottom:88px;
+  min-height:100vh;
+}
 
 /* Header & Brand Logo */
 header{
   display:flex;justify-content:space-between;align-items:center;
-  padding:12px 18px;background:var(--c);border-bottom:1px solid var(--b);
-  position:sticky;top:0;z-index:10;gap:10px
+  padding:12px 18px;
+  background:var(--glass);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--b);
+  position:sticky;top:0;z-index:15;gap:10px
 }
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--t)}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--t)}
 .brand-logo{
-  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
-  background:linear-gradient(135deg,#4f46e5 0%,#0ea5e9 55%,#10b981 100%);
-  box-shadow:0 4px 12px rgba(79,70,229,.3);flex-shrink:0
+  width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#6366f1 0%,#38bdf8 55%,#34d399 100%);
+  box-shadow:0 6px 16px rgba(99,102,241,.28);flex-shrink:0;position:relative;overflow:hidden
 }
-.brand-text{display:flex;flex-direction:column;line-height:1.1}
-.brand-title{font-weight:800;font-size:1.12rem;letter-spacing:-.02em}
-.brand-title span{color:var(--p)}
-.brand-sub{font-size:.68rem;color:var(--m);font-weight:500;letter-spacing:.03em}
+.brand-logo::after{
+  content:"";position:absolute;top:-40%;left:-20%;width:70%;height:70%;
+  background:rgba(255,255,255,.28);border-radius:50%;filter:blur(4px)
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.12}
+.brand-title{font-weight:800;font-size:1.14rem;letter-spacing:-.02em}
+.brand-title span{
+  background:linear-gradient(90deg,var(--p),var(--p2));
+  -webkit-background-clip:text;background-clip:text;color:transparent
+}
+.brand-sub{font-size:.66rem;color:var(--m);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .hdr-right{display:flex;align-items:center;gap:8px}
 
 /* Navigation - Mobile Bottom Bar */
 nav{
   position:fixed;bottom:0;left:0;right:0;display:flex;
-  background:var(--c);border-top:1px solid var(--b);
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:10;
-  box-shadow:0 -4px 16px rgba(0,0,0,.04)
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--b);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:15;
+  box-shadow:0 -6px 20px rgba(15,23,42,.05)
 }
 nav button{
-  flex:1;background:none;color:var(--m);border-radius:10px;
-  font-size:.78rem;padding:7px 4px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:4px;font-weight:500;transition:.18s
+  flex:1;background:none;color:var(--m);border-radius:12px;
+  font-size:.76rem;padding:7px 4px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;font-weight:600;transition:.2s
 }
-nav button svg{width:21px;height:21px;stroke-width:2;transition:.18s}
+nav button svg{width:21px;height:21px;stroke-width:2;transition:.2s}
 nav button:hover{color:var(--t);background:var(--c2)}
 nav button.on{color:var(--p);font-weight:700;background:var(--p-soft)}
-nav button.on svg{stroke:var(--p);transform:translateY(-1px)}
+nav button.on svg{stroke:var(--p);transform:translateY(-1px) scale(1.06)}
 
-/* Navigation & Layout - Desktop / Laptop Upgrade */
+/* Navigation & Layout - Desktop / Laptop */
 @media(min-width:768px){
-  body{padding-bottom:32px}
-  header{padding:14px 28px}
-  .brand-logo{width:40px;height:40px}
-  .brand-title{font-size:1.25rem}
+  body{padding-bottom:40px}
+  header{padding:14px 32px}
+  .brand-logo{width:42px;height:42px;border-radius:14px}
+  .brand-title{font-size:1.28rem}
   nav{
-    position:sticky;top:69px;bottom:auto;max-width:860px;margin:14px auto 4px;
-    border:1px solid var(--b);border-radius:16px;padding:6px;gap:6px;
+    position:sticky;top:72px;bottom:auto;max-width:960px;margin:16px auto 6px;
+    border:1px solid var(--b);border-radius:18px;padding:6px;gap:6px;
     box-shadow:var(--sh)
   }
   nav button{
-    flex-direction:row;gap:9px;padding:11px 16px;font-size:.92rem;border-radius:12px
+    flex-direction:row;gap:9px;padding:11px 18px;font-size:.92rem;border-radius:13px
   }
   nav button svg{width:20px;height:20px}
 }
 
-main{max-width:860px;margin:auto;padding:14px}
-.card{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:15px;margin:11px 0;box-shadow:var(--sh)}
-.card b{display:block;font-size:1.22em;margin-top:2px}
+main{max-width:960px;margin:auto;padding:14px}
+
+/* Ornamental Tab Hero Banner */
+.tab-hero{
+  position:relative;overflow:hidden;border-radius:20px;padding:16px 18px;margin:6px 0 14px;
+  border:1px solid var(--b);box-shadow:var(--sh);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:linear-gradient(125deg,var(--c) 0%,var(--c2) 100%);
+  animation:fadeUp .35s ease both
+}
+.tab-hero::before{
+  content:"";position:absolute;right:-35px;top:-45px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,var(--hero-a,rgba(129,140,248,.22)) 0%,transparent 70%);
+  pointer-events:none
+}
+.tab-hero::after{
+  content:"";position:absolute;left:-25px;bottom:-55px;width:140px;height:140px;border-radius:50%;
+  background:radial-gradient(circle,var(--hero-b,rgba(94,234,212,.18)) 0%,transparent 70%);
+  pointer-events:none
+}
+.hero-copy{position:relative;z-index:1}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;
+  color:var(--p);background:var(--p-soft);padding:3px 9px;border-radius:99px;margin-bottom:5px
+}
+.hero-title{margin:0;font-size:1.08rem;font-weight:800;letter-spacing:-.01em}
+.hero-desc{margin:3px 0 0;font-size:.82rem;color:var(--m)}
+.hero-orn{
+  position:relative;z-index:1;width:54px;height:54px;border-radius:16px;flex-shrink:0;
+  display:grid;place-items:center;background:var(--p-soft);color:var(--p);
+  border:1px solid var(--b)
+}
+
+/* Cards & Ornaments */
+.card{
+  position:relative;overflow:hidden;
+  background:var(--c);border:1px solid var(--b);border-radius:18px;
+  padding:16px;margin:12px 0;box-shadow:var(--sh);
+  transition:transform .2s ease, box-shadow .2s ease;
+  animation:fadeUp .38s ease both
+}
+.card:hover{box-shadow:var(--sh-hover)}
+.card.orn-glow::before{
+  content:"";position:absolute;top:-32px;right:-32px;width:110px;height:110px;border-radius:50%;
+  background:radial-gradient(circle,var(--card-glow,rgba(129,140,248,.16)) 0%,transparent 70%);
+  pointer-events:none
+}
+.card-sparkle{
+  position:absolute;top:12px;right:14px;opacity:.35;pointer-events:none;color:var(--p)
+}
+.card b{display:block;font-size:1.24em;margin-top:2px}
 small,.m{color:var(--m)}
+
+/* Grids */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid2 .card{margin:0}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.mini-box{background:var(--c2);border:1px solid var(--b);border-radius:11px;padding:9px 10px}
-.mini-box small{display:block;font-size:.73rem}
-.mini-box strong{font-size:.96rem;display:block;margin-top:2px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:10px 0}
+@media(min-width:768px){.grid4{grid-template-columns:repeat(4,1fr)}}
+.grid4 .card{margin:0;padding:14px}
+
+/* Stat Accent Strips */
+.stat-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stat-ico{
+  width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex-shrink:0
+}
+.ico-indigo{background:rgba(129,140,248,.16);color:#6366f1}
+.ico-mint{background:rgba(52,211,153,.16);color:#059669}
+.ico-sky{background:rgba(56,189,248,.16);color:#0284c7}
+.ico-peach{background:rgba(251,113,133,.16);color:#e11d48}
+.ico-amber{background:rgba(251,191,36,.18);color:#d97706}
+.ico-violet{background:rgba(192,132,252,.18);color:#9333ea}
+
+/* Compact Charts Grid (Rapi & Tidak Memakan Tempat di Layar) */
+.charts-grid{
+  display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px
+}
+@media(min-width:768px){
+  .charts-grid{grid-template-columns:1fr 1fr}
+}
+.chart-card{
+  margin:0;padding:16px 16px 14px;display:flex;flex-direction:column;justify-content:space-between
+}
+.chart-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;position:relative;z-index:1
+}
+.chart-title{font-weight:800;font-size:.98rem;margin:0;display:flex;align-items:center;gap:7px}
+.chart-sub{font-size:.76rem;color:var(--m);margin:2px 0 0}
+.donut-layout{
+  display:grid;grid-template-columns:165px 1fr;gap:14px;align-items:center;position:relative;z-index:1
+}
+@media(max-width:460px){
+  .donut-layout{grid-template-columns:1fr;justify-items:center}
+  .donut-wrap{width:170px;height:170px}
+}
+.donut-wrap{
+  position:relative;width:165px;height:165px;margin:auto;
+  padding:8px;border-radius:50%;
+  background:radial-gradient(circle,var(--c2) 52%,transparent 72%);
+}
+.donut-wrap::before{
+  content:"";position:absolute;inset:2px;border-radius:50%;
+  border:1.5px dashed var(--b);pointer-events:none;
+  animation:spinSlow 36s linear infinite
+}
+.donut-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;text-align:center;padding:14px
+}
+.donut-center small{font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;color:var(--m)}
+.donut-center strong{font-size:.86rem;font-weight:800;color:var(--t);margin-top:1px}
+.legend-list{
+  display:flex;flex-direction:column;gap:6px;width:100%;max-height:172px;overflow-y:auto;padding-right:2px
+}
+.leg-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.78rem;padding:5px 8px;border-radius:10px;background:var(--c2);border:1px solid var(--b)
+}
+.leg-left{display:flex;align-items:center;gap:7px;min-width:0}
+.leg-dot{width:10px;height:10px;border-radius:4px;flex-shrink:0}
+.leg-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.leg-val{font-weight:700;white-space:nowrap;font-size:.76rem;color:var(--m)}
+.leg-val b{display:inline;font-size:1em;color:var(--t);margin:0}
+.chart-box{position:relative;height:210px;width:100%;z-index:1}
+.empty-chart{
+  text-align:center;padding:26px 12px;color:var(--m);font-size:.84rem;
+  background:var(--c2);border:1px dashed var(--b);border-radius:14px
+}
+
+.mini-box{background:var(--c2);border:1px solid var(--b);border-radius:12px;padding:9px 10px}
+.mini-box small{display:block;font-size:.72rem}
+.mini-box strong{font-size:.95rem;display:block;margin-top:2px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
-button{background:var(--p);color:#fff;border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
-button:hover{filter:brightness(1.07)}
+button{background:var(--p);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.18s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
 button.ghost{background:transparent;color:var(--p);border:1px solid var(--b)}
 button.ghost:hover{background:var(--p-soft)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
@@ -100,14 +282,39 @@ button.ghost:hover{background:var(--p-soft)}
 .badge-g{background:var(--g-soft);color:var(--g);border-color:transparent}
 .badge-w{background:var(--w-soft);color:var(--w);border-color:transparent}
 .badge-r{background:var(--r-soft);color:var(--r);border-color:transparent}
-.bar{height:9px;background:var(--b);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .25s}
-.bar.warn i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.86em}td,th{padding:8px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--c)}
-dialog{border:1px solid var(--b);border-radius:18px;background:var(--c);color:var(--t);width:min(92vw,440px);padding:18px}dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
-label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}input,select{width:100%;padding:10px;margin-top:4px;border:1px solid var(--b);border-radius:10px;background:var(--bg);color:var(--t);font:inherit}
-#gate{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:24px}#gate[hidden]{display:none}
-.av{width:30px;height:30px;border-radius:50%;vertical-align:middle;border:1px solid var(--b)}canvas{max-width:100%}
-.hint{font-size:.78rem;color:var(--m);background:var(--c2);padding:8px 10px;border-radius:10px;border:1px solid var(--b);margin-top:8px;line-height:1.4}
+.badge-p{background:var(--p-soft);color:var(--p);border-color:transparent}
+
+.bar{height:9px;background:var(--b);border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#818cf8,#38bdf8,#34d399);border-radius:9px;transition:width .55s cubic-bezier(.22,1,.36,1)}
+.bar.warn i{background:linear-gradient(90deg,#fbbf24,#fb7185)}
+
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.86em}
+td,th{padding:9px 8px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}
+th{color:var(--m);font-weight:700}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--c)}
+tr:hover td{background:var(--c2)}
+
+dialog{border:1px solid var(--b);border-radius:20px;background:var(--c);color:var(--t);width:min(92vw,440px);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
+label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}
+input,select{width:100%;padding:10px 12px;margin-top:4px;border:1px solid var(--b);border-radius:11px;background:var(--bg);color:var(--t);font:inherit}
+input:focus,select:focus{outline:2px solid var(--p-soft);border-color:var(--p)}
+
+#gate{position:fixed;inset:0;background:var(--bg);z-index:25;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:24px}
+#gate[hidden]{display:none}
+.av{width:30px;height:30px;border-radius:50%;vertical-align:middle;border:2px solid var(--p-soft)}
+canvas{max-width:100%}
+.hint{font-size:.78rem;color:var(--m);background:var(--c2);padding:9px 11px;border-radius:12px;border:1px solid var(--b);margin-top:9px;line-height:1.45}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes spinSlow{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
 </style>
 </head>
 <body>
@@ -123,7 +330,7 @@ label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}
     </div>
     <div class="brand-text">
       <span class="brand-title">Sangu<span>Tracker</span></span>
-      <span class="brand-sub">SMART STUDENT FINANCE</span>
+      <span class="brand-sub">Smart Student Finance</span>
     </div>
   </div>
   <div class="hdr-right">
@@ -137,8 +344,8 @@ label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}
 <dialog id="dlg"></dialog>
 
 <div id="gate" hidden>
-  <div class="brand-logo" style="width:64px;height:64px;border-radius:20px">
-    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <div class="brand-logo" style="width:68px;height:68px;border-radius:22px">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
       <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
       <path d="M7 14l3-3 2.5 2.5L16 10"/>
@@ -146,7 +353,7 @@ label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}
   </div>
   <h1 style="margin:4px 0 0">Sangu<span style="color:var(--p)">Tracker</span></h1>
   <p class="m" style="max-width:360px;margin:0">Kelola uang sangu mingguan, audit selisih dompet, dan pantau progres tabunganmu di semua perangkat.</p>
-  <button onclick="login()" style="padding:12px 22px">Masuk dengan Google</button>
+  <button onclick="login()" style="padding:12px 24px">Masuk dengan Google</button>
   <button class="ghost" onclick="localStorage.setItem('sg_ok',1);gateCheck()">Coba Dulu (Guest)</button>
   <small>Data guest tersimpan lokal dan otomatis digabung saat kamu masuk dengan Google.</small>
 </div>
@@ -162,19 +369,43 @@ const CFG={apiKey:"AIzaSyBsz2E-f88Q-pKuuFB4E0F5UM3cfm3HJ14",authDomain:"trekerma
 // ================================
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),nn=x=>Math.max(0,Math.round(+x||0));
+const rpShort=n=>{const a=Math.abs(n);if(a>=1e6)return(n<0?'-':'')+'Rp'+(a/1e6).toFixed(1).replace(/\.0$/,'')+'jt';if(a>=1e3)return(n<0?'-':'')+'Rp'+Math.round(a/1e3)+'rb';return rp(n)};
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},td=()=>iso(new Date());
 const addD=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)},di=d=>(new Date(d+'T00:00:00').getDay()+6)%7,mon=d=>addD(d,-di(d));
 const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],FULL_DAYS=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
-const PAL=['#4f46e5','#f59e0b','#16a34a','#ec4899','#06b6d4','#8b5cf6','#ef4444','#84cc16'];
+
+// Palet Warna Pastel Vibrant — Lembut, Friendly, Tetap Berwarna
+const SOFT_PAL=[
+  '#818cf8', // Soft Periwinkle / Indigo
+  '#5eead4', // Soft Mint Teal
+  '#fda4af', // Soft Rose Coral
+  '#fcd34d', // Warm Honey Butter
+  '#7dd3fc', // Soft Sky Blue
+  '#c4b5fd', // Soft Lavender
+  '#fdba74', // Soft Apricot Peach
+  '#86efac', // Soft Sage Green
+  '#f9a8d4', // Soft Blossom Pink
+  '#a5b4fc'  // Soft Iris
+];
 const DEF=[['c_makan','Makan Pokok'],['c_bensin','Bensin'],['c_parkir','Parkir'],['c_jajan','Jajan/Kopi'],['c_kuliah','Kebutuhan Kuliah/Lain'],['c_pay','Paylater'],['c_skin','Belanja Skincare']];
 
-// Custom SVG Icons untuk Navigasi Tab
+// Custom SVG Icons untuk Navigasi Tab & Ornamen
 const ICONS={
   home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>`,
   mx:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>`,
   gl:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
   ch:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>`,
-  mr:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--c)"/><circle cx="15" cy="12" r="2" fill="var(--c)"/><circle cx="10" cy="17" r="2" fill="var(--c)"/></svg>`
+  mr:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--c)"/><circle cx="15" cy="12" r="2" fill="var(--c)"/><circle cx="10" cy="17" r="2" fill="var(--c)"/></svg>`,
+  sparkle:`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.2L20 10.5l-5.8 2.3L12 19l-2.2-6.2L4 10.5l5.8-2.3L12 2z"/></svg>`,
+  cash:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+  card:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
+  inflow:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M7 12l5 5 5-5"/><path d="M5 21h14"/></svg>`,
+  outflow:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/></svg>`,
+  shield:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  pie:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>`,
+  cal:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  star:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  sliders:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>`
 };
 
 let user=null,R={},wk=mon(td()),db,unsub,first=0,tab='home',ch={};
@@ -199,12 +430,11 @@ function init(){addEventListener('offline',()=>user&&setSt('Mode Offline'));addE
   else{unsub&&unsub();user=null;load();seed();setSt('Guest (lokal)')}gateCheck();render()})}
 
 // ===== Pengaturan Strategi Pagu Adaptif =====
-// Tersinkronisasi via record khusus id: 'cfg_budget'
 function getBudgetCfg(){
   const c=R['cfg_budget'];
   return {
-    activeDays: (c && !c.del && c.activeDays) ? Number(c.activeDays) : 5, // Default 5 (Sen-Jum)
-    bufferPct: (c && !c.del && c.bufferPct !== undefined) ? Number(c.bufferPct) : 10 // Default 10% cadangan penyangga
+    activeDays: (c && !c.del && c.activeDays) ? Number(c.activeDays) : 5,
+    bufferPct: (c && !c.del && c.bufferPct !== undefined) ? Number(c.bufferPct) : 10
   };
 }
 function cfgBudget(){
@@ -236,56 +466,31 @@ function wkData(w){
   return{cash,sal,inc,out,theo:cash+sal};
 }
 
-// Strategi Paling Fleksibel: Pagu Harian Terkunci (Morning Lock) + Sabuk Penyangga (Buffer) + Penyerapan Bertahap
 function calcDailySafe(w){
   const today=td();
-  const dayIdx=di(today); // 0=Senin, 1=Selasa, 2=Rabu, ..., 6=Minggu
+  const dayIdx=di(today);
   const cfg=getBudgetCfg();
-
-  // Hitung pengeluaran khusus hari ini (tidak termasuk belanja dari Tabungan Skincare)
   let spentToday=0;
   L('tx').forEach(r=>{if(r.week===w && r.date===today && r.src!=='skin') spentToday+=r.amt});
   L('tf').forEach(r=>{if(r.date===today) spentToday+=(r.fee||0)});
 
   const D=wkData(w);
-  // Saldo tersedia pada AWAL hari ini (sebelum pengeluaran hari ini dikurangkan)
   const startOfDayPool = D.theo + spentToday;
-
-  // Hitung sisa hari aktif mulai hari ini sampai target hari aktif minggu ini (minimal 1 hari agar tidak dibagi 0 di akhir pekan)
   const remActiveDays = Math.max(1, cfg.activeDays - dayIdx);
-  const remCalendarDays = 7 - dayIdx; // Sisa hari kalender menuju Minggu (Rabu = 5 hari)
-
-  // Pisahkan Sabuk Penyangga (Buffer) dari dana operasional yang dibagi
+  const remCalendarDays = 7 - dayIdx;
   const bufferNominal = Math.max(0, Math.round(startOfDayPool * (cfg.bufferPct / 100)));
   const distributablePool = Math.max(0, startOfDayPool - bufferNominal);
-
-  // Pagu Harian Terkunci untuk HARI INI (stabil sepanjang hari, tidak berubah saat input transaksi hari ini)
   const dailyCap = Math.max(0, Math.round(distributablePool / remActiveDays));
-
-  // Sisa jatah untuk hari ini
   const remToday = dailyCap - spentToday;
   const overToday = Math.max(0, spentToday - dailyCap);
-
-  // Proyeksi Jatah Besok (Smooth Absorption: jika hari ini kebablasan, kelebihan diserap rata ke hari aktif setelah hari ini)
   const remAfterToday = Math.max(1, cfg.activeDays - (dayIdx + 1));
   const nextDayPool = Math.max(0, D.theo - Math.round(Math.max(0, D.theo) * (cfg.bufferPct / 100)));
   const tomorrowEst = dayIdx < 6 ? Math.round(nextDayPool / remAfterToday) : 0;
 
   return {
-    dayNum: dayIdx + 1,
-    dayName: FULL_DAYS[dayIdx],
-    remActiveDays,
-    remCalendarDays,
-    activeDaysTarget: cfg.activeDays,
-    bufferPct: cfg.bufferPct,
-    bufferNominal,
-    startOfDayPool,
-    dailyCap,
-    spentToday,
-    remToday,
-    overToday,
-    tomorrowEst,
-    totalRemWeek: D.theo
+    dayNum: dayIdx + 1, dayName: FULL_DAYS[dayIdx], remActiveDays, remCalendarDays,
+    activeDaysTarget: cfg.activeDays, bufferPct: cfg.bufferPct, bufferNominal,
+    startOfDayPool, dailyCap, spentToday, remToday, overToday, tomorrowEst, totalRemWeek: D.theo
   };
 }
 
@@ -293,6 +498,32 @@ const alloc=c=>{const b=Math.max(0,c.rc+c.rs),s=Math.round(b*.15);return[s,b-s]}
 function pools(){let sk=0,rs=0;L('close').forEach(c=>{const a=alloc(c);sk+=a[0];rs+=a[1]});L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});L('gtx').forEach(g=>{if(g.amt>0){g.pool==='skin'?sk-=g.amt:rs-=g.amt}});return{sk,rs}}
 const saved=id=>L('gtx').filter(x=>x.goal===id).reduce((a,x)=>a+x.amt,0);
 function weeks(){const ws=Object.values(R).filter(r=>!r.del&&['in','tx','tf','close'].includes(r.type)).map(r=>r.week||mon(r.date)),cur=mon(td());let a=ws.reduce((m,x)=>x<m?x:m,cur),o=[];for(let i=0;a<=cur&&i<150;i++,a=addD(a,7))o.push(a);return o}
+
+// Komposisi Alokasi Total Tabungan (Goals vs Tabungan Biasa)
+function savingsBreakdown(){
+  const p=pools();
+  const items=[];
+  if(p.rs>0) items.push({label:'Dana Cadangan (Biasa)',val:p.rs});
+  if(p.sk>0) items.push({label:'Tabungan Skincare (Biasa)',val:p.sk});
+  L('goal').forEach(g=>{
+    const s=saved(g.id);
+    if(s>0) items.push({label:'Goal: '+g.name,val:s});
+  });
+  const total=items.reduce((a,x)=>a+x.val,0);
+  return {items,total};
+}
+
+// Helper Hero Ornamen untuk Setiap Tab
+function heroBanner(tag,title,desc,iconSvg,glowA,glowB){
+  return `<div class="tab-hero" style="--hero-a:${glowA};--hero-b:${glowB}">
+    <div class="hero-copy">
+      <span class="hero-tag">${ICONS.sparkle} ${esc(tag)}</span>
+      <h2 class="hero-title">${esc(title)}</h2>
+      <p class="hero-desc">${esc(desc)}</p>
+    </div>
+    <div class="hero-orn" aria-hidden="true">${iconSvg}</div>
+  </div>`;
+}
 
 // ===== Form dialog =====
 function ask(t,f,cb){const d=$('#dlg');d.innerHTML=`<form method="dialog"><h3 style="margin-top:0">${esc(t)}</h3>${f.map(x=>`<label>${esc(x.l)}${x.o?`<select name="${x.k}">${x.o.map(o=>{const v=Array.isArray(o)?o[0]:o;return`<option value="${esc(v)}"${v==x.v?' selected':''}>${esc(Array.isArray(o)?o[1]:o)}</option>`}).join('')}</select>`:`<input name="${x.k}" type="${x.t||'text'}" value="${esc(x.v??'')}" ${x.t==='number'?'inputmode="numeric" min="0"':''}>`}</label>`).join('')}<div class="row" style="margin-top:14px"><button value="x" class="ghost">Batal</button><button value="ok">Simpan</button></div></form>`;
@@ -313,11 +544,24 @@ function editCat(id){const c=R[id];ask('Kategori',[{k:'name',l:'Nama',v:c?c.name
 const mv=n=>{const w=addD(wk,7*n);if(w<=mon(td())){wk=w;render()}};
 
 // ===== Tampilan =====
-const wnav=(w,n)=>`<div class="row"><button class="ghost" onclick="mv(-1)">◀</button><b>${n?'Minggu '+n+' · ':''}${w.slice(8)}/${w.slice(5,7)} – ${addD(w,6).slice(8)}/${addD(w,6).slice(5,7)}</b><button class="ghost" onclick="mv(1)">▶</button></div>`;
+const wnav=(w,n)=>`<div class="row" style="margin:6px 0 10px"><button class="ghost" onclick="mv(-1)">◀</button><b style="font-size:.98rem">${n?'Minggu '+n+' · ':''}${w.slice(8)}/${w.slice(5,7)} – ${addD(w,6).slice(8)}/${addD(w,6).slice(5,7)}</b><button class="ghost" onclick="mv(1)">▶</button></div>`;
 
 function home(){
   const w=wk,D=wkData(w),c=cl(w),cur=w===mon(td());
-  let h=wnav(w,weeks().indexOf(w)+1)+`<div class="grid2"><div class="card"><small>Sisa Cash</small><b>${rp(D.cash)}</b></div><div class="card"><small>Sisa Saldo</small><b>${rp(D.sal)}</b></div><div class="card"><small>Sangu Masuk</small><b>${rp(D.inc)}</b></div><div class="card"><small>Pengeluaran</small><b>${rp(D.out)}</b></div></div>`;
+  const sb=savingsBreakdown();
+  let h=heroBanner(
+    'Ringkasan Mingguan',
+    'Pantau Arus Sangu & Pagu Harianmu',
+    `Total tabungan terkumpul saat ini ${rp(sb.total)} — tetap jaga ritme belanja agar sisa akhir minggu makin lega.`,
+    ICONS.shield,'rgba(129,140,248,.22)','rgba(52,211,153,.2)'
+  );
+  h+=wnav(w,weeks().indexOf(w)+1);
+  h+=`<div class="grid4">
+    <div class="card orn-glow" style="--card-glow:rgba(52,211,153,.18)"><div class="stat-top"><small>Sisa Cash</small><span class="stat-ico ico-mint">${ICONS.cash}</span></div><b>${rp(D.cash)}</b></div>
+    <div class="card orn-glow" style="--card-glow:rgba(56,189,248,.18)"><div class="stat-top"><small>Sisa Saldo</small><span class="stat-ico ico-sky">${ICONS.card}</span></div><b>${rp(D.sal)}</b></div>
+    <div class="card orn-glow" style="--card-glow:rgba(129,140,248,.18)"><div class="stat-top"><small>Sangu Masuk</small><span class="stat-ico ico-indigo">${ICONS.inflow}</span></div><b>${rp(D.inc)}</b></div>
+    <div class="card orn-glow" style="--card-glow:rgba(251,113,133,.18)"><div class="stat-top"><small>Pengeluaran</small><span class="stat-ico ico-peach">${ICONS.outflow}</span></div><b>${rp(D.out)}</b></div>
+  </div>`;
 
   if(cur){
     const S=calcDailySafe(w);
@@ -332,15 +576,15 @@ function home(){
           ? `Hari ke-${S.dayNum} (${S.dayName} — luar target ${S.activeDaysTarget} hari aktif). Gunakan sisa saldo dengan hemat agar menutup minggu tetap positif.`
           : `Hari ke-${S.dayNum} (${S.dayName}) · Sisa ${S.remActiveDays} hari aktif menuju target ${S.activeDaysTarget} hari/minggu. Pagu hari ini terkunci stabil hingga malam.`);
 
-    h+=`<div class="card">
+    h+=`<div class="card orn-glow" style="--card-glow:rgba(99,102,241,.16)">
       <div class="row" style="margin-top:0">
         <div>
           <small>Pagu Aman Hari Ini (${S.dayName}, Hari ke-${S.dayNum})</small>
-          <b class="${S.dailyCap>0?'pos':'neg'}" style="font-size:1.35em">${rp(S.dailyCap)}</b>
+          <b class="${S.dailyCap>0?'pos':'neg'}" style="font-size:1.38em">${rp(S.dailyCap)}</b>
         </div>
         <div style="text-align:right">
           ${statusBadge}
-          <div style="margin-top:6px"><button class="ghost" style="padding:4px 9px;font-size:.75rem" onclick="cfgBudget()">Atur Pagu</button></div>
+          <div style="margin-top:6px"><button class="ghost" style="padding:4px 10px;font-size:.75rem" onclick="cfgBudget()">Atur Pagu</button></div>
         </div>
       </div>
       <div class="bar ${S.overToday>0?'warn':''}"><i style="width:${pctUsed}%"></i></div>
@@ -354,35 +598,284 @@ function home(){
   }
 
   h+=`<div class="acts"><button onclick="addTx()">+ Pengeluaran</button><button onclick="addIn()">+ Uang Sangu</button><button class="ghost" onclick="addTf()">Tukar Wadah</button><button class="ghost" onclick="closeBk()">Tutup Buku</button></div>`;
-  if(c){const real=c.rc+c.rs,g=real-D.theo,a=alloc(c);h+=`<div class="card"><b>Sudah Tutup Buku</b>Uang real ${rp(real)} · Sistem ${rp(D.theo)}<br>Selisih (Uang Ghoib): <b class="${g>0?'pos':g<0?'neg':''}">${g>0?'+':''}${rp(g)}</b>Skincare 15%: ${rp(a[0])} · Cadangan 85%: ${rp(a[1])}<div class="row"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div></div>`}
+  if(c){const real=c.rc+c.rs,g=real-D.theo,a=alloc(c);h+=`<div class="card orn-glow" style="--card-glow:rgba(52,211,153,.2)"><span class="card-sparkle">${ICONS.sparkle}</span><b>Sudah Tutup Buku</b>Uang real ${rp(real)} · Sistem ${rp(D.theo)}<br>Selisih (Uang Ghoib): <b class="${g>0?'pos':g<0?'neg':''}">${g>0?'+':''}${rp(g)}</b>Skincare 15%: ${rp(a[0])} · Cadangan 85%: ${rp(a[1])}<div class="row" style="margin-top:10px"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div></div>`}
   const H=[];
   L('in').forEach(r=>r.week===w&&H.push([r.date,'Sangu Masuk'+(r.note?' · '+r.note:''),`Cash ${rp(r.cash)} / Saldo ${rp(r.saldo)}`,r.id,r.updatedAt]));
   L('tx').forEach(r=>r.week===w&&H.push([r.date,cn(r.cat)+(r.note?' · '+r.note:''),rp(r.amt)+' · '+({cash:'Cash',saldo:'Saldo',skin:'Tab. Skincare'}[r.method]),r.id,r.updatedAt]));
   L('tf').forEach(r=>mon(r.date)===w&&H.push([r.date,'Tukar: '+(r.from==='cash'?'Cash → Saldo':'Saldo → Cash'),rp(r.amt)+(r.fee?' + admin '+rp(r.fee):''),r.id,r.updatedAt]));
   H.sort((a,b)=>b[0].localeCompare(a[0])||b[4]-a[4]);
-  return h+'<h4 style="margin:16px 0 8px">Riwayat Minggu Ini</h4>'+(H.map(x=>`<div class="card row"><div><strong>${esc(x[1])}</strong><br><small>${x[0]} · ${esc(x[2])}</small></div><button class="ghost" onclick="del('${x[3]}')">✕</button></div>`).join('')||'<small>Belum ada data minggu ini.</small>');
+  return h+'<h4 style="margin:18px 0 8px">Riwayat Minggu Ini</h4>'+(H.map(x=>`<div class="card row" style="padding:12px 15px;margin:8px 0"><div><strong>${esc(x[1])}</strong><br><small>${x[0]} · ${esc(x[2])}</small></div><button class="ghost" style="padding:6px 10px" onclick="del('${x[3]}')">✕</button></div>`).join('')||'<div class="empty-chart">Belum ada transaksi tercatat minggu ini. Mulai dengan tombol <b>+ Uang Sangu</b> atau <b>+ Pengeluaran</b>.</div>');
 }
 
-function matrix(){const w=wk,tx=L('tx').filter(r=>r.week===w),tf=L('tf').filter(r=>mon(r.date)===w);
- const rows=cats().filter(c=>!c.arch||tx.some(t=>t.cat===c.id)).map(c=>{const v=Array(7).fill(0);tx.filter(t=>t.cat===c.id).forEach(t=>v[di(t.date)]+=t.amt);return[c.name,v]});
- const fv=Array(7).fill(0);tf.forEach(t=>fv[di(t.date)]+=t.fee||0);if(fv.some(x=>x))rows.push(['Biaya Admin',fv]);
- const tot=Array(7).fill(0);rows.forEach(r=>r[1].forEach((x,i)=>tot[i]+=x));const f=n=>n?Math.round(n).toLocaleString('id-ID'):'–',sm=a=>a.reduce((x,y)=>x+y,0);
- return wnav(w,weeks().indexOf(w)+1)+`<div class="card tw"><table><tr><th></th>${DAYS.map((d,i)=>`<th>${d}<br><small>${addD(w,i).slice(8)}</small></th>`).join('')}<th>Total</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[1].map(x=>`<td>${f(x)}</td>`).join('')}<td><b style="display:inline;font-size:1em">${f(sm(r[1]))}</b></td></tr>`).join('')}<tr><td><b style="display:inline;font-size:1em">Total</b></td>${tot.map(x=>`<td><b style="display:inline;font-size:1em">${f(x)}</b></td>`).join('')}<td><b style="display:inline;font-size:1em">${f(sm(tot))}</b></td></tr></table></div><small>Termasuk belanja yang dibayar dari Tabungan Skincare.</small>`}
-function goalsTab(){const p=pools();return`<div class="grid2"><div class="card"><small>Dana Cadangan (85%)</small><b>${rp(p.rs)}</b></div><div class="card"><small>Tabungan Skincare (15%)</small><b>${rp(p.sk)}</b></div></div><div class="acts"><button onclick="newGoal()">+ Goal Baru</button></div>`+L('goal').map(g=>{const s=saved(g.id),pc=g.target?Math.min(100,Math.max(0,s/g.target*100)):0;return`<div class="card"><div class="row"><b>${esc(g.name)}</b><small>${Math.round(pc)}%</small></div><div class="bar"><i style="width:${pc}%"></i></div><small>${rp(s)} / ${rp(g.target)}</small><div class="row" style="margin-top:10px"><button onclick="gAdd('${g.id}')">Alokasi</button><button class="ghost" onclick="gUse('${g.id}')">Tarik/Pakai</button><button class="ghost" onclick="delGoal('${g.id}')">Hapus</button></div></div>`}).join('')}
-const chartsTab=()=>'<div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div>';
-function mk(id,type,data){ch[id]&&ch[id].destroy();data.datasets.forEach((d,i)=>{if(type==='doughnut')d.backgroundColor=PAL;else d.backgroundColor=d.borderColor=PAL[i]});ch[id]=new Chart($('#'+id),{type,data,options:{plugins:{title:{display:true,text:{c1:'Sangu vs Pengeluaran vs Sisa Real',c2:'Akumulasi Tabungan',c3:'Komposisi Kategori'}[id]}}}})}
-function charts(){if(typeof Chart==='undefined')return;const W=weeks(),D=W.map(wkData),C=W.map(cl),lb=W.map((w,i)=>'M'+(i+1));let sk=0,rs=0;const A=C.map(c=>{if(c){const a=alloc(c);sk+=a[0];rs+=a[1]}return[rs,sk]});
- mk('c1','bar',{labels:lb,datasets:[{label:'Sangu Masuk',data:D.map(d=>d.inc)},{label:'Pengeluaran',data:D.map(d=>d.out)},{label:'Sisa Real',data:C.map(c=>c?c.rc+c.rs:null)}]});
- mk('c2','line',{labels:lb,datasets:[{label:'Dana Cadangan 85%',data:A.map(a=>a[0]),tension:.3},{label:'Tabungan Skincare 15%',data:A.map(a=>a[1]),tension:.3}]});
- const m={};L('tx').forEach(t=>{const n=cn(t.cat);m[n]=(m[n]||0)+t.amt});mk('c3','doughnut',{labels:Object.keys(m),datasets:[{data:Object.values(m)}]})}
-function more(){const cfg=getBudgetCfg();return`<div class="card"><b>${user?esc(user.displayName||user.email):'Mode Guest'}</b><small>${user?esc(user.email):'Data hanya di perangkat ini sampai kamu masuk dengan Google.'}</small><div class="row" style="margin-top:10px">${user?'<button onclick="sync()">Sync Sekarang</button>':'<button onclick="login()">Masuk dengan Google</button>'}</div></div>
-<div class="card"><div class="row"><div><b>Strategi Pagu Harian</b><small>${cfg.activeDays} hari aktif/minggu · Sabuk penyangga ${cfg.bufferPct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
-<div class="card"><div class="row"><b>Kategori</b><button onclick="editCat()">+ Tambah</button></div>${cats().map(c=>`<div class="row"><span>${esc(c.name)} ${c.arch?'<small>(arsip)</small>':''}</span><button class="ghost" onclick="editCat('${c.id}')">Edit</button></div>`).join('')}</div>
-<div class="card"><b>Backup & Ekspor</b><div class="acts"><button class="ghost" onclick="expJson()">Export JSON</button><button class="ghost" onclick="$('#imp').click()">Import JSON</button><button class="ghost" onclick="expCsv()">Export CSV</button></div></div>`}
+function matrix(){
+  const w=wk,tx=L('tx').filter(r=>r.week===w),tf=L('tf').filter(r=>mon(r.date)===w);
+  const rows=cats().filter(c=>!c.arch||tx.some(t=>t.cat===c.id)).map(c=>{const v=Array(7).fill(0);tx.filter(t=>t.cat===c.id).forEach(t=>v[di(t.date)]+=t.amt);return[c.name,v]});
+  const fv=Array(7).fill(0);tf.forEach(t=>fv[di(t.date)]+=t.fee||0);if(fv.some(x=>x))rows.push(['Biaya Admin',fv]);
+  const tot=Array(7).fill(0);rows.forEach(r=>r[1].forEach((x,i)=>tot[i]+=x));const f=n=>n?Math.round(n).toLocaleString('id-ID'):'–',sm=a=>a.reduce((x,y)=>x+y,0);
+  const hero=heroBanner(
+    'Matrix Harian & Kategori',
+    'Peta Pengeluaran Senin – Minggu',
+    'Ke samping menampilkan total per kategori, ke bawah menampilkan total harianmu secara otomatis.',
+    ICONS.cal,'rgba(56,189,248,.22)','rgba(196,181,253,.2)'
+  );
+  return hero+wnav(w,weeks().indexOf(w)+1)+`<div class="card tw orn-glow" style="--card-glow:rgba(56,189,248,.14)"><table><tr><th>Kategori</th>${DAYS.map((d,i)=>`<th>${d}<br><small>${addD(w,i).slice(8)}</small></th>`).join('')}<th>Total</th></tr>${rows.map(r=>`<tr><td>${esc(r[0])}</td>${r[1].map(x=>`<td>${f(x)}</td>`).join('')}<td><b style="display:inline;font-size:1em">${f(sm(r[1]))}</b></td></tr>`).join('')}<tr><td><b style="display:inline;font-size:1em">Total Harian</b></td>${tot.map(x=>`<td><b style="display:inline;font-size:1em">${f(x)}</b></td>`).join('')}<td><b style="display:inline;font-size:1em;color:var(--p)">${f(sm(tot))}</b></td></tr></table></div><small>Termasuk belanja yang dibayar dari Tabungan Skincare.</small>`;
+}
+
+function goalsTab(){
+  const p=pools(),sb=savingsBreakdown();
+  const hero=heroBanner(
+    'Brankas & Goals Tabungan',
+    'Arahkan Sisa Sangu ke Target Nyata',
+    `Total aset tabungan aktif: ${rp(sb.total)} (terbagi antara tabungan biasa & goals).`,
+    ICONS.star,'rgba(52,211,153,.24)','rgba(252,211,77,.2)'
+  );
+  return hero+`<div class="grid2">
+    <div class="card orn-glow" style="--card-glow:rgba(52,211,153,.2)"><div class="stat-top"><small>Dana Cadangan (85%)</small><span class="stat-ico ico-mint">${ICONS.cash}</span></div><b>${rp(p.rs)}</b></div>
+    <div class="card orn-glow" style="--card-glow:rgba(249,168,212,.24)"><div class="stat-top"><small>Tabungan Skincare (15%)</small><span class="stat-ico ico-violet">${ICONS.sparkle}</span></div><b>${rp(p.sk)}</b></div>
+  </div>
+  <div class="acts"><button onclick="newGoal()">+ Goal Baru</button></div>`+(L('goal').map(g=>{
+    const s=saved(g.id),pc=g.target?Math.min(100,Math.max(0,s/g.target*100)):0;
+    return`<div class="card orn-glow" style="--card-glow:rgba(129,140,248,.16)"><div class="row"><b>${esc(g.name)}</b><span class="pill badge-p">${Math.round(pc)}%</span></div><div class="bar"><i style="width:${pc}%"></i></div><small>${rp(s)} / ${rp(g.target)}</small><div class="row" style="margin-top:10px"><button onclick="gAdd('${g.id}')">Alokasi</button><button class="ghost" onclick="gUse('${g.id}')">Tarik/Pakai</button><button class="ghost" onclick="delGoal('${g.id}')">Hapus</button></div></div>`;
+  }).join('')||'<div class="empty-chart">Belum ada Goal Tabungan. Buat goal pertamamu agar dana cadangan punya tujuan yang jelas!</div>');
+}
+
+function buildLegend(items,total){
+  if(!items.length||total<=0) return '';
+  return `<div class="legend-list">${items.map((x,i)=>{
+    const pct=total>0?Math.round((x.val/total)*100):0;
+    const col=SOFT_PAL[i%SOFT_PAL.length];
+    return `<div class="leg-item"><span class="leg-left"><i class="leg-dot" style="background:${col}"></i><span class="leg-name" title="${esc(x.label)}">${esc(x.label)}</span></span><span class="leg-val"><b>${pct}%</b> · ${rpShort(x.val)}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function chartsTab(){
+  // Hitung data awal untuk legend & center label donut
+  const catMap={};
+  L('tx').forEach(t=>{const n=cn(t.cat);catMap[n]=(catMap[n]||0)+t.amt});
+  const catItems=Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([label,val])=>({label,val}));
+  const catTotal=catItems.reduce((a,x)=>a+x.val,0);
+
+  const sav=savingsBreakdown();
+
+  const hero=heroBanner(
+    'Analitik & Visualisasi',
+    'Ringkasan Visual Keuanganmu',
+    'Semua grafik disusun ringkas dengan warna lembut agar kamu mudah membaca pola belanja dan alokasi tabungan sekaligus.',
+    ICONS.pie,'rgba(196,181,253,.24)','rgba(253,164,175,.2)'
+  );
+
+  const donutCatHtml = catItems.length
+    ? `<div class="donut-layout">
+        <div class="donut-wrap"><canvas id="c3"></canvas><div class="donut-center"><small>Total Belanja</small><strong>${rpShort(catTotal)}</strong></div></div>
+        ${buildLegend(catItems,catTotal)}
+      </div>`
+    : `<div class="empty-chart">Belum ada data pengeluaran untuk menampilkan komposisi kategori.</div>`;
+
+  const donutSavHtml = sav.items.length
+    ? `<div class="donut-layout">
+        <div class="donut-wrap"><canvas id="c4"></canvas><div class="donut-center"><small>Total Tabungan</small><strong>${rpShort(sav.total)}</strong></div></div>
+        ${buildLegend(sav.items,sav.total)}
+      </div>`
+    : `<div class="empty-chart">Belum ada saldo tabungan. Lakukan <b>Tutup Buku</b> di akhir minggu agar komposisi tabungan & goals muncul di sini.</div>`;
+
+  return hero+`<div class="charts-grid">
+    <div class="card chart-card orn-glow" style="--card-glow:rgba(253,164,175,.2)">
+      <span class="card-sparkle">${ICONS.sparkle}</span>
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Komposisi Pengeluaran Kategori</h3>
+          <p class="chart-sub">Proporsi belanja berdasarkan tiap kategori</p>
+        </div>
+        <span class="pill badge-p">${catItems.length} pos</span>
+      </div>
+      ${donutCatHtml}
+    </div>
+
+    <div class="card chart-card orn-glow" style="--card-glow:rgba(94,234,212,.22)">
+      <span class="card-sparkle">${ICONS.sparkle}</span>
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Komposisi Total Tabungan</h3>
+          <p class="chart-sub">Alokasi ke Goals vs Tabungan Biasa (85% / 15%)</p>
+        </div>
+        <span class="pill badge-g">${sav.items.length} wadah</span>
+      </div>
+      ${donutSavHtml}
+    </div>
+
+    <div class="card chart-card orn-glow" style="--card-glow:rgba(129,140,248,.18)">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Sangu vs Pengeluaran vs Sisa Real</h3>
+          <p class="chart-sub">Perbandingan mingguan (M1 hingga terbaru)</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="c1"></canvas></div>
+    </div>
+
+    <div class="card chart-card orn-glow" style="--card-glow:rgba(125,211,252,.2)">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Pertumbuhan Akumulasi Tabungan</h3>
+          <p class="chart-sub">Kenaikan Dana Cadangan (85%) & Skincare (15%)</p>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="c2"></canvas></div>
+    </div>
+  </div>`;
+}
+
+function charts(){
+  if(typeof Chart==='undefined')return;
+  const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const tickCol=dark?'#94a3b8':'#64748b';
+  const gridCol=dark?'rgba(148,163,184,.12)':'rgba(100,116,139,.12)';
+  const borderCol=dark?'#151d30':'#ffffff';
+
+  const W=weeks(),D=W.map(wkData),C=W.map(cl),lb=W.map((w,i)=>'M'+(i+1));
+  let sk=0,rs=0;
+  const A=C.map(c=>{if(c){const a=alloc(c);sk+=a[0];rs+=a[1]}return[rs,sk]});
+
+  const destroy=id=>{if(ch[id]){ch[id].destroy();delete ch[id]}};
+
+  // 1. Bar Chart: Soft Rounded Bars
+  destroy('c1');
+  if($('#c1')){
+    ch['c1']=new Chart($('#c1'),{
+      type:'bar',
+      data:{
+        labels:lb,
+        datasets:[
+          {label:'Sangu Masuk',data:D.map(d=>d.inc),backgroundColor:'rgba(129,140,248,.82)',hoverBackgroundColor:'#818cf8',borderRadius:7,borderSkipped:false},
+          {label:'Pengeluaran',data:D.map(d=>d.out),backgroundColor:'rgba(253,164,175,.85)',hoverBackgroundColor:'#fda4af',borderRadius:7,borderSkipped:false},
+          {label:'Sisa Real',data:C.map(c=>c?c.rc+c.rs:null),backgroundColor:'rgba(94,234,212,.85)',hoverBackgroundColor:'#5eead4',borderRadius:7,borderSkipped:false}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        animation:{duration:950,easing:'easeOutQuart'},
+        plugins:{
+          legend:{position:'bottom',labels:{color:tickCol,usePointStyle:true,boxWidth:8,padding:12,font:{size:11}}},
+          tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+rp(ctx.parsed.y||0)}}
+        },
+        scales:{
+          x:{grid:{display:false},ticks:{color:tickCol,font:{size:11}}},
+          y:{grid:{color:gridCol},border:{display:false},ticks:{color:tickCol,font:{size:10},callback:v=>rpShort(v)}}
+        }
+      }
+    });
+  }
+
+  // 2. Line Chart: Smooth Soft Area Curves
+  destroy('c2');
+  if($('#c2')){
+    ch['c2']=new Chart($('#c2'),{
+      type:'line',
+      data:{
+        labels:lb,
+        datasets:[
+          {label:'Dana Cadangan 85%',data:A.map(a=>a[0]),borderColor:'#5eead4',backgroundColor:'rgba(94,234,212,.18)',fill:true,tension:.38,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#5eead4',borderWidth:2.5},
+          {label:'Tabungan Skincare 15%',data:A.map(a=>a[1]),borderColor:'#c4b5fd',backgroundColor:'rgba(196,181,253,.18)',fill:true,tension:.38,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:'#c4b5fd',borderWidth:2.5}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        animation:{duration:1050,easing:'easeOutQuart'},
+        plugins:{
+          legend:{position:'bottom',labels:{color:tickCol,usePointStyle:true,boxWidth:8,padding:12,font:{size:11}}},
+          tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+rp(ctx.parsed.y||0)}}
+        },
+        scales:{
+          x:{grid:{display:false},ticks:{color:tickCol,font:{size:11}}},
+          y:{grid:{color:gridCol},border:{display:false},ticks:{color:tickCol,font:{size:10},callback:v=>rpShort(v)}}
+        }
+      }
+    });
+  }
+
+  // 3. Donut Komposisi Kategori — Animasi Mengisi Perlahan (Sweep) & Lembut
+  destroy('c3');
+  if($('#c3')){
+    const m={};L('tx').forEach(t=>{const n=cn(t.cat);m[n]=(m[n]||0)+t.amt});
+    const sorted=Object.entries(m).sort((a,b)=>b[1]-a[1]);
+    if(sorted.length){
+      ch['c3']=new Chart($('#c3'),{
+        type:'doughnut',
+        data:{
+          labels:sorted.map(x=>x[0]),
+          datasets:[{
+            data:sorted.map(x=>x[1]),
+            backgroundColor:sorted.map((_,i)=>SOFT_PAL[i%SOFT_PAL.length]),
+            borderColor:borderCol,
+            borderWidth:3,
+            hoverOffset:6,
+            borderRadius:6
+          }]
+        },
+        options:{
+          responsive:true,maintainAspectRatio:false,
+          cutout:'68%',
+          animation:{animateRotate:true,animateScale:true,duration:1250,easing:'easeOutCubic'},
+          plugins:{
+            legend:{display:false},
+            tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+rp(ctx.parsed||0)}}
+          }
+        }
+      });
+    }
+  }
+
+  // 4. Donut Komposisi Total Tabungan (Goals vs Tabungan Biasa) — Animasi Mengisi Perlahan
+  destroy('c4');
+  if($('#c4')){
+    const sav=savingsBreakdown();
+    if(sav.items.length){
+      ch['c4']=new Chart($('#c4'),{
+        type:'doughnut',
+        data:{
+          labels:sav.items.map(x=>x.label),
+          datasets:[{
+            data:sav.items.map(x=>x.val),
+            backgroundColor:sav.items.map((_,i)=>SOFT_PAL[i%SOFT_PAL.length]),
+            borderColor:borderCol,
+            borderWidth:3,
+            hoverOffset:6,
+            borderRadius:6
+          }]
+        },
+        options:{
+          responsive:true,maintainAspectRatio:false,
+          cutout:'68%',
+          animation:{animateRotate:true,animateScale:true,duration:1350,easing:'easeOutCubic'},
+          plugins:{
+            legend:{display:false},
+            tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+rp(ctx.parsed||0)}}
+          }
+        }
+      });
+    }
+  }
+}
+
+function more(){
+  const cfg=getBudgetCfg();
+  const hero=heroBanner(
+    'Pengaturan & Cadangan',
+    'Sesuaikan Aplikasi Dengan Gayamu',
+    'Atur akun Google, strategi pagu harian, daftar kategori, serta backup data JSON & laporan CSV.',
+    ICONS.sliders,'rgba(129,140,248,.22)','rgba(253,186,116,.2)'
+  );
+  return hero+`<div class="card orn-glow" style="--card-glow:rgba(129,140,248,.16)"><b>${user?esc(user.displayName||user.email):'Mode Guest'}</b><small>${user?esc(user.email):'Data hanya di perangkat ini sampai kamu masuk dengan Google.'}</small><div class="row" style="margin-top:10px">${user?'<button onclick="sync()">Sync Sekarang</button>':'<button onclick="login()">Masuk dengan Google</button>'}</div></div>
+  <div class="card"><div class="row"><div><b>Strategi Pagu Harian</b><small>${cfg.activeDays} hari aktif/minggu · Sabuk penyangga ${cfg.bufferPct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
+  <div class="card"><div class="row"><b>Kategori</b><button onclick="editCat()">+ Tambah</button></div>${cats().map(c=>`<div class="row"><span>${esc(c.name)} ${c.arch?'<small>(arsip)</small>':''}</span><button class="ghost" onclick="editCat('${c.id}')">Edit</button></div>`).join('')}</div>
+  <div class="card"><b>Backup & Ekspor</b><div class="acts"><button class="ghost" onclick="expJson()">Export JSON</button><button class="ghost" onclick="$('#imp').click()">Import JSON</button><button class="ghost" onclick="expCsv()">Export CSV</button></div></div>`;
+}
+
 function render(){
- $('#acct').innerHTML=user?`<img class="av" src="${esc(user.photoURL||'')}" alt=""> <button class="ghost" onclick="firebase.auth().signOut()">Keluar</button>`:`<button onclick="login()">Masuk Google</button>`;
- $('#nav').innerHTML=[['home','Ringkasan'],['mx','Matrix'],['gl','Tabungan'],['ch','Grafik'],['mr','Lainnya']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${ICONS[t[0]]}<span>${t[1]}</span></button>`).join('');
- $('#app').innerHTML={home,mx:matrix,gl:goalsTab,ch:chartsTab,mr:more}[tab]();if(tab==='ch')charts()
+  $('#acct').innerHTML=user?`<img class="av" src="${esc(user.photoURL||'')}" alt=""> <button class="ghost" style="padding:7px 11px;font-size:.82rem" onclick="firebase.auth().signOut()">Keluar</button>`:`<button style="padding:8px 13px;font-size:.84rem" onclick="login()">Masuk Google</button>`;
+  $('#nav').innerHTML=[['home','Ringkasan'],['mx','Matrix'],['gl','Tabungan'],['ch','Grafik'],['mr','Lainnya']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${ICONS[t[0]]}<span>${t[1]}</span></button>`).join('');
+  $('#app').innerHTML={home,mx:matrix,gl:goalsTab,ch:chartsTab,mr:more}[tab]();
+  if(tab==='ch')requestAnimationFrame(()=>charts());
 }
 
 // ===== Backup & Ekspor =====
