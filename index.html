@@ -7,7 +7,7 @@
 <title>SanguTracker — Manajemen Uang Sangu</title>
 <!-- Custom SVG Favicon (Mengganti Ikon Globe Default di Tab Browser) -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 22a6 6 0 0 1 6-6h22a4 4 0 0 1 4 4v4H20a4 4 0 0 0 0 8h28a4 4 0 0 1 4 4v8a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V22z' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M23 41l7-7 5 5 9-9' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='38' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 22a6 6 0 0 1 6-6h22a4 4 0 0 1 4 4v4H20a4 4 0 0 0 0 8h28a4 4 0 0 1 4 4v8a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V22z' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M23 41l7-7 5 5 9-9' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='55%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 22a6 6 0 0 1 6-6h22a4 4 0 0 1 4 4v4H20a4 4 0 0 0 0 8h28a4 4 0 0 1 4 4v8a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V22z' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M23 41l7-7 5 5 9-9' fill='none' stroke='%23ffffff' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='38' r='2.8' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
 /* ===== TEMA: SOFT AURORA FINTECH (COZY, PASTEL VIBRANT, LIGHT & DARK) ===== */
 :root{
@@ -190,6 +190,20 @@ main{max-width:960px;margin:auto;padding:14px}
 .card b{display:block;font-size:1.24em;margin-top:2px}
 small,.m{color:var(--m)}
 
+/* Pay-Yourself-First Strip */
+.pyf-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:linear-gradient(95deg,var(--g-soft),var(--p-soft));
+  border:1px solid var(--b);border-radius:14px;padding:10px 13px;margin:10px 0 6px
+}
+.pyf-left{display:flex;align-items:center;gap:9px;min-width:0}
+.pyf-ico{
+  width:32px;height:32px;border-radius:10px;background:var(--c);color:var(--g);
+  display:grid;place-items:center;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.05)
+}
+.pyf-txt strong{font-size:.86rem;display:block;line-height:1.2}
+.pyf-txt small{font-size:.75rem;display:block}
+
 /* Grids */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid2 .card{margin:0}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -209,7 +223,7 @@ small,.m{color:var(--m)}
 .ico-amber{background:rgba(251,191,36,.18);color:#d97706}
 .ico-violet{background:rgba(192,132,252,.18);color:#9333ea}
 
-/* Compact Charts Grid (Rapi & Tidak Memakan Tempat di Layar) */
+/* Compact Charts Grid */
 .charts-grid{
   display:grid;grid-template-columns:1fr;gap:14px;margin-top:10px
 }
@@ -268,6 +282,13 @@ small,.m{color:var(--m)}
 .mini-box{background:var(--c2);border:1px solid var(--b);border-radius:12px;padding:9px 10px}
 .mini-box small{display:block;font-size:.72rem}
 .mini-box strong{font-size:.95rem;display:block;margin-top:2px}
+.preview-box{
+  background:var(--c2);border:1px solid var(--b);border-radius:13px;
+  padding:11px 12px;margin:10px 0;font-size:.82rem;line-height:1.5
+}
+.preview-row{display:flex;justify-content:space-between;gap:8px;margin:2px 0}
+.preview-row.hi{border-top:1px dashed var(--b);padding-top:6px;margin-top:6px;font-weight:700}
+
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 button{background:var(--p);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.18s}
 button:hover{filter:brightness(1.06);transform:translateY(-1px)}
@@ -295,9 +316,9 @@ th{color:var(--m);font-weight:700}
 td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--c)}
 tr:hover td{background:var(--c2)}
 
-dialog{border:1px solid var(--b);border-radius:20px;background:var(--c);color:var(--t);width:min(92vw,440px);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+dialog{border:1px solid var(--b);border-radius:20px;background:var(--c);color:var(--t);width:min(93vw,460px);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
 dialog::backdrop{background:#0f172a80;backdrop-filter:blur(3px)}
-label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}
+label{display:block;margin:9px 0;font-size:.85em;color:var(--m);font-weight:500}
 input,select{width:100%;padding:10px 12px;margin-top:4px;border:1px solid var(--b);border-radius:11px;background:var(--bg);color:var(--t);font:inherit}
 input:focus,select:focus{outline:2px solid var(--p-soft);border-color:var(--p)}
 
@@ -352,7 +373,7 @@ canvas{max-width:100%}
     </svg>
   </div>
   <h1 style="margin:4px 0 0">Sangu<span style="color:var(--p)">Tracker</span></h1>
-  <p class="m" style="max-width:360px;margin:0">Kelola uang sangu mingguan, audit selisih dompet, dan pantau progres tabunganmu di semua perangkat.</p>
+  <p class="m" style="max-width:360px;margin:0">Kelola uang sangu mingguan, kunci tabungan di awal, audit selisih dompet, dan pantau progresmu di semua perangkat.</p>
   <button onclick="login()" style="padding:12px 24px">Masuk dengan Google</button>
   <button class="ghost" onclick="localStorage.setItem('sg_ok',1);gateCheck()">Coba Dulu (Guest)</button>
   <small>Data guest tersimpan lokal dan otomatis digabung saat kamu masuk dengan Google.</small>
@@ -376,7 +397,7 @@ const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],FULL_DAYS=['Senin','Selas
 
 // Palet Warna Pastel Vibrant — Lembut, Friendly, Tetap Berwarna
 const SOFT_PAL=[
-  '#818cf8', // Soft Periwinkle / Indigo
+  '#818cf8', // Soft Periwinkle
   '#5eead4', // Soft Mint Teal
   '#fda4af', // Soft Rose Coral
   '#fcd34d', // Warm Honey Butter
@@ -389,14 +410,15 @@ const SOFT_PAL=[
 ];
 const DEF=[['c_makan','Makan Pokok'],['c_bensin','Bensin'],['c_parkir','Parkir'],['c_jajan','Jajan/Kopi'],['c_kuliah','Kebutuhan Kuliah/Lain'],['c_pay','Paylater'],['c_skin','Belanja Skincare']];
 
-// Custom SVG Icons untuk Navigasi Tab & Ornamen
+// Custom SVG Icons
 const ICONS={
   home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>`,
   mx:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>`,
   gl:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
   ch:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>`,
   mr:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="9" cy="7" r="2" fill="var(--c)"/><circle cx="15" cy="12" r="2" fill="var(--c)"/><circle cx="10" cy="17" r="2" fill="var(--c)"/></svg>`,
-  sparkle:`<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.2L20 10.5l-5.8 2.3L12 19l-2.2-6.2L4 10.5l5.8-2.3L12 2z"/></svg>`,
+  sparkle:`<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.2L20 10.5l-5.8 2.3L12 19l-2.2-6.2L4 10.5l5.8-2.3L12 2z"/></svg>`,
+  lock:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
   cash:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`,
   card:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`,
   inflow:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v14"/><path d="M7 12l5 5 5-5"/><path d="M5 21h14"/></svg>`,
@@ -429,43 +451,163 @@ function init(){addEventListener('offline',()=>user&&setSt('Mode Offline'));addE
   user=u;load();Object.values(g).forEach(r=>{if(!R[r.id]||r.updatedAt>R[r.id].updatedAt)R[r.id]=r});localStorage.removeItem('sg_guest');seed();save();first=1;setSt('Menyimpan...');listen()}
   else{unsub&&unsub();user=null;load();seed();setSt('Guest (lokal)')}gateCheck();render()})}
 
-// ===== Pengaturan Strategi Pagu Adaptif =====
+// ===== Pengaturan Strategi: Pay-Yourself-First + Adaptive Pagu =====
 function getBudgetCfg(){
   const c=R['cfg_budget'];
   return {
+    saveMode: (c && !c.del && c.saveMode) ? c.saveMode : 'pct',       // 'pct' | 'fixed' | 'off'
+    savePct: (c && !c.del && c.savePct !== undefined) ? Number(c.savePct) : 15, // Default 15% potong awal (ideal untuk sangu tak menentu)
+    saveFixed: (c && !c.del && c.saveFixed !== undefined) ? Number(c.saveFixed) : 50000, // Jika pilih nominal pasti per minggu
     activeDays: (c && !c.del && c.activeDays) ? Number(c.activeDays) : 5,
-    bufferPct: (c && !c.del && c.bufferPct !== undefined) ? Number(c.bufferPct) : 10
+    bufferPct: (c && !c.del && c.bufferPct !== undefined) ? Number(c.bufferPct) : 5 // Default 5% sabuk penyangga (ringan karena sudah potong di awal)
   };
 }
+
 function cfgBudget(){
   const cur=getBudgetCfg();
-  ask('Pengaturan Pagu Harian Adaptif',[
-    {k:'activeDays',l:'Target Hari Aktif per Minggu',o:[
-      ['5','5 Hari Aktif (Senin – Jumat, akhir pekan hemat)'],
-      ['6','6 Hari Aktif (Senin – Sabtu)'],
-      ['7','7 Hari Penuh (Senin – Minggu)']
-    ],v:String(cur.activeDays)},
-    {k:'bufferPct',l:'Sabuk Penyangga Mingguan (Anti-Jomplang)',o:[
-      ['0','0% — Bagi penuh tanpa cadangan penyangga'],
-      ['10','10% — Disarankan (serap kejutan bensin/tugas)'],
-      ['15','15% — Ekstra aman (rem pengeluaran lebih kuat)'],
-      ['20','20% — Ketat (maksimalkan sisa tabungan)']
-    ],v:String(cur.bufferPct)}
-  ],o=>{
-    put({id:'cfg_budget',type:'cfg',activeDays:Number(o.activeDays)||5,bufferPct:Number(o.bufferPct)||0});
-  });
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog">
+    <h3 style="margin-top:0">Strategi Auto-Tabung & Pagu</h3>
+    <label>Mode Potong Tabungan Awal (Pay Yourself First)
+      <select name="saveMode" id="cb_mode">
+        <option value="pct"${cur.saveMode==='pct'?' selected':''}>Persentase dari Sangu (Disarankan — adaptif saat sangu naik/turun)</option>
+        <option value="fixed"${cur.saveMode==='fixed'?' selected':''}>Nominal Pasti per Minggu (Rp tetap tiap minggu)</option>
+        <option value="off"${cur.saveMode==='off'?' selected':''}>Nonaktif (hanya menabung dari sisa akhir minggu)</option>
+      </select>
+    </label>
+    <div id="cb_pct_w">
+      <label>Persentase Potongan Tabungan Awal
+        <select name="savePct">
+          <option value="10"${cur.savePct===10?' selected':''}>10% — Ringan (cocok saat minggu sibuk/banyak kebutuhan)</option>
+          <option value="15"${cur.savePct===15?' selected':''}>15% — Ideal (seimbang antara menabung & operasional)</option>
+          <option value="20"${cur.savePct===20?' selected':''}>20% — Progresif (tabungan naik cepat)</option>
+          <option value="25"${cur.savePct===25?' selected':''}>25% — Agresif (kejar target goal lebih cepat)</option>
+          <option value="30"${cur.savePct===30?' selected':''}>30% — Ekstra Ketat</option>
+        </select>
+      </label>
+    </div>
+    <div id="cb_fix_w">
+      <label>Target Nominal Pasti per Minggu (Rp)
+        <input name="saveFixed" type="number" inputmode="numeric" min="0" value="${cur.saveFixed}">
+      </label>
+      <small>Otomatis dibatasi maks. 50% dari satu kali pemasukan agar tidak mencekik jika sangu minggu itu sedang kecil.</small>
+    </div>
+    <label>Target Hari Aktif Pembagian Pagu
+      <select name="activeDays">
+        <option value="5"${cur.activeDays===5?' selected':''}>5 Hari Aktif (Senin – Jumat, akhir pekan hemat)</option>
+        <option value="6"${cur.activeDays===6?' selected':''}>6 Hari Aktif (Senin – Sabtu)</option>
+        <option value="7"${cur.activeDays===7?' selected':''}>7 Hari Penuh (Senin – Minggu)</option>
+      </select>
+    </label>
+    <label>Sabuk Penyangga Operasional (Anti-Jomplang)
+      <select name="bufferPct">
+        <option value="0"${cur.bufferPct===0?' selected':''}>0% — Bagi penuh modal operasional</option>
+        <option value="5"${cur.bufferPct===5?' selected':''}>5% — Disarankan (penyangga tipis setelah potong awal)</option>
+        <option value="10"${cur.bufferPct===10?' selected':''}>10% — Ekstra aman (serap kejutan bensin/tugas)</option>
+        <option value="15"${cur.bufferPct===15?' selected':''}>15% — Ketat (maksimalkan bonus sisa akhir minggu)</option>
+      </select>
+    </label>
+    <div class="row" style="margin-top:14px"><button value="x" class="ghost">Batal</button><button value="ok">Simpan Strategi</button></div>
+  </form>`;
+  const syncVis=()=>{
+    const m=$('#cb_mode').value;
+    $('#cb_pct_w').style.display=m==='pct'?'block':'none';
+    $('#cb_fix_w').style.display=m==='fixed'?'block':'none';
+  };
+  $('#cb_mode').onchange=syncVis;syncVis();
+  d.querySelector('form').onsubmit=e=>{
+    if(e.submitter&&e.submitter.value==='ok'){
+      const o=Object.fromEntries(new FormData(e.target));
+      put({
+        id:'cfg_budget',type:'cfg',
+        saveMode:o.saveMode||'pct',
+        savePct:Number(o.savePct)||15,
+        saveFixed:nn(o.saveFixed),
+        activeDays:Number(o.activeDays)||5,
+        bufferPct:Number(o.bufferPct)||0
+      });
+    }
+  };
+  d.showModal();
 }
 
-// ===== Perhitungan Keuangan & Adaptive Daily Pacing =====
+// ===== Perhitungan Keuangan: Dual-Engine Saving (Potong Awal + Sapu Sisa) =====
 function wkData(w){
-  let cash=0,sal=0,out=0;
-  L('in').forEach(r=>{if(r.week===w){cash+=r.cash;sal+=r.saldo}});
-  const inc=cash+sal;
+  let grossCash=0,grossSal=0,saveCash=0,saveSal=0,out=0;
+  L('in').forEach(r=>{
+    if(r.week===w){
+      grossCash+=(r.cash||0);
+      grossSal+=(r.saldo||0);
+      saveCash+=(r.saveCash||0);
+      saveSal+=(r.saveSaldo||0);
+    }
+  });
+  const inc=grossCash+grossSal;           // Total sangu bruto masuk minggu ini
+  const upfront=saveCash+saveSal;         // Total yang langsung dipotong ke tabungan wajib di awal
+  const incOp=inc-upfront;                // Modal operasional bersih (siap dipakai)
+  let cash=grossCash-saveCash;            // Sisa Cash operasional
+  let sal=grossSal-saveSal;               // Sisa Saldo operasional
+
   L('tx').forEach(r=>{if(r.week===w&&r.src!=='skin'){out+=r.amt;r.method==='cash'?cash-=r.amt:sal-=r.amt}});
   L('tf').forEach(r=>{if(mon(r.date)!==w)return;const f=r.fee||0;out+=f;if(r.from==='cash'){cash-=r.amt+f;sal+=r.amt}else{sal-=r.amt+f;cash+=r.amt}});
-  return{cash,sal,inc,out,theo:cash+sal};
+  return{cash,sal,inc,incOp,upfront,saveCash,saveSal,out,theo:cash+sal};
 }
 
+// Total Tabungan Nyata untuk 1 Minggu (Tabungan Wajib Awal + Bonus Sisa Tutup Buku + penyesuaian jika terpakai)
+function weekSavedTotal(w){
+  const u=wkData(w).upfront;
+  const c=cl(w);
+  if(!c) return Math.max(0,u);
+  const bonus=Math.max(0,(c.rc||0)+(c.rs||0));
+  return Math.max(0, u + bonus + (c.adj||0));
+}
+
+function splitSaving(amount){
+  const b=Math.max(0,amount), s=Math.round(b*0.15);
+  return [s, b-s]; // [skincare 15%, cadangan 85%]
+}
+
+function pools(){
+  let sk=0,rs=0;
+  const ws=new Set();
+  L('in').forEach(r=>{if(((r.saveCash||0)+(r.saveSaldo||0))>0)ws.add(r.week)});
+  L('close').forEach(c=>ws.add(c.week));
+  ws.forEach(w=>{
+    const a=splitSaving(weekSavedTotal(w));
+    sk+=a[0]; rs+=a[1];
+  });
+  L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});
+  L('gtx').forEach(g=>{if(g.amt>0){g.pool==='skin'?sk-=g.amt:rs-=g.amt}});
+  return{sk,rs};
+}
+
+// Hitung Rekomendasi Potongan Awal Otomatis saat Input Sangu
+function suggestUpfront(cashIn,saldoIn,weekKey){
+  const gross=cashIn+saldoIn;
+  if(gross<=0) return 0;
+  const cfg=getBudgetCfg();
+  if(cfg.saveMode==='pct') return Math.round(gross*(cfg.savePct/100));
+  if(cfg.saveMode==='fixed'){
+    const already=wkData(weekKey).upfront;
+    const rem=Math.max(0, cfg.saveFixed - already);
+    return Math.min(rem, Math.round(gross*0.5)); // Pengaman maks 50% per top-up
+  }
+  return 0;
+}
+
+function distributeCut(amt,cashAvail,saldoAvail,pref){
+  const a=Math.min(nn(amt), cashAvail+saldoAvail);
+  if(a<=0) return [0,0];
+  if(pref==='cash'){
+    const sc=Math.min(cashAvail,a);
+    return [sc, Math.min(saldoAvail, a-sc)];
+  }
+  // default 'auto' or 'saldo': potong dari Saldo dulu (paling mudah ditransfer ke rekening tabungan), sisa dari Cash
+  const ss=Math.min(saldoAvail,a);
+  return [Math.min(cashAvail, a-ss), ss];
+}
+
+// Adaptive Daily Pacing — Dihitung MURNI dari Modal Operasional (sudah dipotong Tabungan Wajib Awal!)
 function calcDailySafe(w){
   const today=td();
   const dayIdx=di(today);
@@ -475,6 +617,7 @@ function calcDailySafe(w){
   L('tf').forEach(r=>{if(r.date===today) spentToday+=(r.fee||0)});
 
   const D=wkData(w);
+  // D.theo adalah sisa OPERASIONAL (sangu setelah dipotong tabungan awal - pengeluaran)
   const startOfDayPool = D.theo + spentToday;
   const remActiveDays = Math.max(1, cfg.activeDays - dayIdx);
   const remCalendarDays = 7 - dayIdx;
@@ -490,16 +633,14 @@ function calcDailySafe(w){
   return {
     dayNum: dayIdx + 1, dayName: FULL_DAYS[dayIdx], remActiveDays, remCalendarDays,
     activeDaysTarget: cfg.activeDays, bufferPct: cfg.bufferPct, bufferNominal,
-    startOfDayPool, dailyCap, spentToday, remToday, overToday, tomorrowEst, totalRemWeek: D.theo
+    startOfDayPool, dailyCap, spentToday, remToday, overToday, tomorrowEst, totalRemWeek: D.theo,
+    upfront: D.upfront, inc: D.inc, incOp: D.incOp
   };
 }
 
-const alloc=c=>{const b=Math.max(0,c.rc+c.rs),s=Math.round(b*.15);return[s,b-s]};
-function pools(){let sk=0,rs=0;L('close').forEach(c=>{const a=alloc(c);sk+=a[0];rs+=a[1]});L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});L('gtx').forEach(g=>{if(g.amt>0){g.pool==='skin'?sk-=g.amt:rs-=g.amt}});return{sk,rs}}
 const saved=id=>L('gtx').filter(x=>x.goal===id).reduce((a,x)=>a+x.amt,0);
 function weeks(){const ws=Object.values(R).filter(r=>!r.del&&['in','tx','tf','close'].includes(r.type)).map(r=>r.week||mon(r.date)),cur=mon(td());let a=ws.reduce((m,x)=>x<m?x:m,cur),o=[];for(let i=0;a<=cur&&i<150;i++,a=addD(a,7))o.push(a);return o}
 
-// Komposisi Alokasi Total Tabungan (Goals vs Tabungan Biasa)
 function savingsBreakdown(){
   const p=pools();
   const items=[];
@@ -513,7 +654,6 @@ function savingsBreakdown(){
   return {items,total};
 }
 
-// Helper Hero Ornamen untuk Setiap Tab
 function heroBanner(tag,title,desc,iconSvg,glowA,glowB){
   return `<div class="tab-hero" style="--hero-a:${glowA};--hero-b:${glowB}">
     <div class="hero-copy">
@@ -525,17 +665,210 @@ function heroBanner(tag,title,desc,iconSvg,glowA,glowB){
   </div>`;
 }
 
-// ===== Form dialog =====
+// ===== Form dialog umum =====
 function ask(t,f,cb){const d=$('#dlg');d.innerHTML=`<form method="dialog"><h3 style="margin-top:0">${esc(t)}</h3>${f.map(x=>`<label>${esc(x.l)}${x.o?`<select name="${x.k}">${x.o.map(o=>{const v=Array.isArray(o)?o[0]:o;return`<option value="${esc(v)}"${v==x.v?' selected':''}>${esc(Array.isArray(o)?o[1]:o)}</option>`}).join('')}</select>`:`<input name="${x.k}" type="${x.t||'text'}" value="${esc(x.v??'')}" ${x.t==='number'?'inputmode="numeric" min="0"':''}>`}</label>`).join('')}<div class="row" style="margin-top:14px"><button value="x" class="ghost">Batal</button><button value="ok">Simpan</button></div></form>`;
  d.querySelector('form').onsubmit=e=>{if(e.submitter&&e.submitter.value==='ok')cb(Object.fromEntries(new FormData(e.target)))};d.showModal()}
 function del(id){if(confirm('Hapus data ini?')){const r=R[id];r.del=true;put(r)}}
 
-// ===== Aksi =====
+// ===== Aksi Khusus dengan Live Preview =====
 function addTx(){ask('Quick-Add Pengeluaran',[{k:'amt',l:'Jumlah (Rp)',t:'number'},{k:'cat',l:'Kategori',o:cats().filter(c=>!c.arch).map(c=>[c.id,c.name])},{k:'method',l:'Bayar dari',o:[['cash','Cash'],['saldo','Saldo'],['skin','Tabungan Skincare']]},{k:'date',l:'Tanggal',t:'date',v:td()},{k:'note',l:'Catatan'}],o=>{const a=nn(o.amt);if(!a)return alert('Jumlah wajib diisi.');if(o.method==='skin'&&a>pools().sk)return alert('Tabungan Skincare tidak cukup.');put({type:'tx',week:mon(o.date),date:o.date,cat:o.cat,method:o.method,src:o.method==='skin'?'skin':'',amt:a,note:o.note||''})})}
-function addIn(){ask('Uang Sangu Masuk',[{k:'cash',l:'Cash (Tunai)',t:'number'},{k:'saldo',l:'Saldo (E-Wallet/M-Banking)',t:'number'},{k:'date',l:'Tanggal',t:'date',v:td()},{k:'note',l:'Catatan'}],o=>{const c=nn(o.cash),s=nn(o.saldo);if(!c&&!s)return alert('Isi minimal salah satu.');put({type:'in',week:mon(o.date),date:o.date,cash:c,saldo:s,note:o.note||''})})}
+
+// Input Sangu Masuk + Auto-Potong Tabungan Wajib di Awal (Live Preview)
+function addIn(){
+  const cfg=getBudgetCfg();
+  const modeLabel=cfg.saveMode==='pct'?`otomatis ${cfg.savePct}%`:(cfg.saveMode==='fixed'?`target ${rp(cfg.saveFixed)}/minggu`:'nonaktif');
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog">
+    <h3 style="margin-top:0">Uang Sangu Masuk</h3>
+    <div class="grid2" style="gap:10px">
+      <label style="margin:4px 0">Cash (Tunai)<input id="in_c" name="cash" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+      <label style="margin:4px 0">Saldo (E-Wallet/Bank)<input id="in_s" name="saldo" type="number" inputmode="numeric" min="0" placeholder="0"></label>
+    </div>
+    <label>Potong Tabungan Wajib Awal (Rp) <small>(${modeLabel})</small>
+      <input id="in_cut" name="cut" type="number" inputmode="numeric" min="0" value="0">
+    </label>
+    <label>Ambil Potongan Tabungan Dari
+      <select id="in_pref" name="pref">
+        <option value="auto">Otomatis (Saldo dulu, lalu Cash)</option>
+        <option value="cash">Prioritaskan Cash</option>
+        <option value="none">Jangan potong dulu (Rp0)</option>
+      </select>
+    </label>
+    <div class="preview-box" id="in_prev"></div>
+    <div class="grid2" style="gap:10px">
+      <label style="margin:4px 0">Tanggal<input id="in_d" name="date" type="date" value="${td()}"></label>
+      <label style="margin:4px 0">Catatan<input name="note" type="text" placeholder="Sangu mingguan"></label>
+    </div>
+    <div class="row" style="margin-top:14px"><button value="x" class="ghost">Batal</button><button value="ok">Simpan & Kunci Tabungan</button></div>
+  </form>`;
+
+  let manualCut=false;
+  const recalc=()=>{
+    const c=nn($('#in_c').value), s=nn($('#in_s').value), gross=c+s;
+    const wKey=mon($('#in_d').value||td());
+    const pref=$('#in_pref').value;
+    if(pref==='none'){
+      $('#in_cut').value=0;
+    } else if(!manualCut){
+      $('#in_cut').value=suggestUpfront(c,s,wKey);
+    }
+    const reqCut=pref==='none'?0:nn($('#in_cut').value);
+    const [sc,ss]=distributeCut(reqCut,c,s,pref);
+    const cutTotal=sc+ss;
+    const opTotal=gross-cutTotal;
+    const [sk,rs]=splitSaving(cutTotal);
+    $('#in_prev').innerHTML=`
+      <div class="preview-row"><span>Total Sangu Masuk</span><span>${rp(gross)}</span></div>
+      <div class="preview-row"><span class="pos">Langsung Masuk Tabungan Awal</span><span class="pos">- ${rp(cutTotal)}</span></div>
+      ${cutTotal>0?`<small style="display:block;margin-bottom:4px">↳ Cadangan 85%: ${rp(rs)} · Skincare 15%: ${rp(sk)} (dari ${ss>0?'Saldo '+rp(ss):''}${ss>0&&sc>0?' + ':''}${sc>0?'Cash '+rp(sc):''})</small>`:''}
+      <div class="preview-row hi"><span>Modal Operasional (Basis Pagu)</span><span style="color:var(--p)">${rp(opTotal)}</span></div>
+    `;
+  };
+  $('#in_c').oninput=recalc;
+  $('#in_s').oninput=recalc;
+  $('#in_d').onchange=recalc;
+  $('#in_pref').onchange=()=>{if($('#in_pref').value!=='none')manualCut=false;recalc()};
+  $('#in_cut').oninput=()=>{manualCut=true;if($('#in_pref').value==='none')$('#in_pref').value='auto';recalc()};
+  recalc();
+
+  d.querySelector('form').onsubmit=e=>{
+    if(e.submitter&&e.submitter.value==='ok'){
+      const o=Object.fromEntries(new FormData(e.target));
+      const c=nn(o.cash), s=nn(o.saldo);
+      if(!c&&!s) return alert('Isi minimal salah satu (Cash atau Saldo).');
+      const pref=o.pref||'auto';
+      const reqCut=pref==='none'?0:nn(o.cut);
+      const [sc,ss]=distributeCut(reqCut,c,s,pref);
+      put({type:'in',week:mon(o.date||td()),date:o.date||td(),cash:c,saldo:s,saveCash:sc,saveSaldo:ss,note:o.note||''});
+    }
+  };
+  d.showModal();
+}
+
+// Kunci Tabungan Awal Retroaktif (jika minggu ini sudah terlanjur input sangu sebelum ada auto-potong)
+function lockUpfrontNow(){
+  const w=wk, D=wkData(w);
+  const availCash=Math.max(0,D.cash), availSal=Math.max(0,D.sal);
+  const availTotal=availCash+availSal;
+  if(availTotal<=0) return alert('Sisa operasional minggu ini sudah Rp0.');
+  const sug=Math.min(availTotal, suggestUpfront(D.inc,0,w) || Math.round(D.inc*0.15));
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog">
+    <h3 style="margin-top:0">Kunci Tabungan Awal Minggu Ini</h3>
+    <p class="m" style="margin:0 0 8px;font-size:.83rem">Sisihkan langsung dari sisa operasional minggu ini (${rp(availTotal)}) agar langsung aman di Brankas & Pagu Harian menyesuaikan.</p>
+    <label>Nominal yang Dikunci ke Tabungan (Rp)
+      <input id="lk_a" name="amt" type="number" inputmode="numeric" min="0" max="${availTotal}" value="${sug}">
+    </label>
+    <label>Ambil Dari Wadah
+      <select id="lk_p" name="pref">
+        <option value="auto">Otomatis (Saldo dulu, lalu Cash)</option>
+        <option value="cash">Prioritaskan Cash</option>
+      </select>
+    </label>
+    <div class="preview-box" id="lk_prev"></div>
+    <div class="row" style="margin-top:14px"><button value="x" class="ghost">Batal</button><button value="ok">Kunci Sekarang</button></div>
+  </form>`;
+  const upd=()=>{
+    const [sc,ss]=distributeCut(nn($('#lk_a').value),availCash,availSal,$('#lk_p').value);
+    const t=sc+ss; const [sk,rs]=splitSaving(t);
+    $('#lk_prev').innerHTML=`
+      <div class="preview-row"><span>Masuk Tabungan Wajib Awal</span><span class="pos">${rp(t)}</span></div>
+      <small style="display:block">↳ Cadangan 85%: ${rp(rs)} · Skincare 15%: ${rp(sk)}</small>
+      <div class="preview-row hi"><span>Sisa Modal Operasional</span><span>${rp(availTotal-t)}</span></div>
+    `;
+  };
+  $('#lk_a').oninput=upd; $('#lk_p').onchange=upd; upd();
+  d.querySelector('form').onsubmit=e=>{
+    if(e.submitter&&e.submitter.value==='ok'){
+      const o=Object.fromEntries(new FormData(e.target));
+      const [sc,ss]=distributeCut(nn(o.amt),availCash,availSal,o.pref||'auto');
+      if((sc+ss)<=0) return alert('Nominal harus lebih dari Rp0.');
+      put({type:'in',week:w,date:td(),cash:0,saldo:0,saveCash:sc,saveSaldo:ss,note:'Kunci Tabungan Awal'});
+    }
+  };
+  d.showModal();
+}
+
 function addTf(){ask('Tukar / Transfer Antar Wadah',[{k:'dir',l:'Arah',o:[['cash','Cash → Saldo'],['saldo','Saldo → Cash']]},{k:'amt',l:'Jumlah diterima (Rp)',t:'number'},{k:'fee',l:'Biaya admin (Rp, opsional)',t:'number'},{k:'date',l:'Tanggal',t:'date',v:td()}],o=>{const a=nn(o.amt);if(!a)return alert('Jumlah wajib diisi.');put({type:'tf',date:o.date,from:o.dir,to:o.dir==='cash'?'saldo':'cash',amt:a,fee:nn(o.fee)})})}
-function closeBk(){const w=wk,D=wkData(w),c=cl(w);ask(`Tutup Buku (sistem: ${rp(D.theo)})`,[{k:'rc',l:'Sisa Cash real di dompet',t:'number',v:c?c.rc:''},{k:'rs',l:'Sisa Saldo real',t:'number',v:c?c.rs:''}],o=>put({id:'close_'+w,type:'close',week:w,rc:nn(o.rc),rs:nn(o.rs)}))}
-function undoClose(){if(confirm('Batalkan tutup buku minggu ini? Alokasi 15%/85% dihapus.')){const c=cl(wk);c.del=true;put(c)}}
+
+// Tutup Buku Pintar (Anti Double-Count antara Tabungan Awal & Bonus Sisa)
+function closeBk(){
+  const w=wk, D=wkData(w), c=cl(w);
+  const initRc = c ? (c.rawRc !== undefined ? c.rawRc : c.rc) : '';
+  const initRs = c ? (c.rawRs !== undefined ? c.rawRs : c.rs) : '';
+  const initMix = c && c.mixed ? 'mix' : 'sep';
+
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog">
+    <h3 style="margin-top:0">Tutup Buku Minggu Ini</h3>
+    <div class="preview-box" style="margin-top:0">
+      <div class="preview-row"><span>Tabungan Wajib Awal (Terkunci)</span><span class="pos">${rp(D.upfront)}</span></div>
+      <div class="preview-row"><span>Sisa Operasional (Sistem)</span><span>${rp(D.theo)}</span></div>
+    </div>
+    ${D.upfront>0?`<label>Status Uang Tabungan Awal (${rp(D.upfront)})
+      <select id="cl_mix" name="mix">
+        <option value="sep"${initMix==='sep'?' selected':''}>Sudah dipisah ke rekening/celengan tabungan</option>
+        <option value="mix"${initMix==='mix'?' selected':''}>Masih campur di dompet/saldo yang saya hitung di bawah</option>
+      </select>
+    </label>`:`<input type="hidden" id="cl_mix" name="mix" value="sep">`}
+    <div class="grid2" style="gap:10px">
+      <label style="margin:4px 0">Sisa Cash Real<input id="cl_c" name="rc" type="number" inputmode="numeric" min="0" value="${initRc}" placeholder="0"></label>
+      <label style="margin:4px 0">Sisa Saldo Real<input id="cl_s" name="rs" type="number" inputmode="numeric" min="0" value="${initRs}" placeholder="0"></label>
+    </div>
+    <div class="preview-box" id="cl_prev"></div>
+    <div class="row" style="margin-top:14px"><button value="x" class="ghost">Batal</button><button value="ok">Konfirmasi Tutup Buku</button></div>
+  </form>`;
+
+  const calcClose=(rcIn,rsIn,isMix)=>{
+    if(isMix && D.upfront>0){
+      let adjS = rsIn - D.saveSal;
+      let adjC = rcIn - D.saveCash;
+      if(adjS<0){adjC+=adjS; adjS=0;}
+      if(adjC<0){adjS+=adjC; adjC=0;}
+      const rcOp=Math.max(0,adjC), rsOp=Math.max(0,adjS);
+      const totalAll=rcIn+rsIn;
+      const shortfall=Math.min(0, totalAll - D.upfront); // negatif jika termakan tabungan awal
+      const ghost=(totalAll - D.upfront) - D.theo;
+      return {rcOp,rsOp,shortfall,ghost,bonus:rcOp+rsOp,totalSaved:Math.max(0, D.upfront + rcOp + rsOp + shortfall)};
+    }
+    const ghost=(rcIn+rsIn) - D.theo;
+    const bonus=rcIn+rsIn;
+    return {rcOp:rcIn,rsOp:rsIn,shortfall:0,ghost,bonus,totalSaved:D.upfront + bonus};
+  };
+
+  const upd=()=>{
+    const rcIn=nn($('#cl_c').value), rsIn=nn($('#cl_s').value), isMix=$('#cl_mix').value==='mix';
+    const r=calcClose(rcIn,rsIn,isMix);
+    const [sk,rs]=splitSaving(r.totalSaved);
+    $('#cl_prev').innerHTML=`
+      <div class="preview-row"><span>Selisih / Uang Ghoib</span><span class="${r.ghost>0?'pos':r.ghost<0?'neg':''}">${r.ghost>0?'+':''}${rp(r.ghost)}</span></div>
+      <div class="preview-row"><span>Bonus Sisa Operasional</span><span class="pos">+ ${rp(r.bonus)}</span></div>
+      ${r.shortfall<0?`<div class="preview-row"><span class="neg">Terpakai dari Tabungan Awal</span><span class="neg">${rp(r.shortfall)}</span></div>`:''}
+      <div class="preview-row hi"><span>Total Tertabung Minggu Ini</span><span class="pos">${rp(r.totalSaved)}</span></div>
+      <small style="display:block">↳ Total Cadangan 85%: ${rp(rs)} · Total Skincare 15%: ${rp(sk)}</small>
+    `;
+  };
+  $('#cl_c').oninput=upd; $('#cl_s').oninput=upd;
+  if($('#cl_mix')) $('#cl_mix').onchange=upd;
+  upd();
+
+  d.querySelector('form').onsubmit=e=>{
+    if(e.submitter&&e.submitter.value==='ok'){
+      const o=Object.fromEntries(new FormData(e.target));
+      const rcIn=nn(o.rc), rsIn=nn(o.rs), isMix=o.mix==='mix';
+      const r=calcClose(rcIn,rsIn,isMix);
+      put({
+        id:'close_'+w,type:'close',week:w,
+        rc:r.rcOp,rs:r.rsOp,
+        rawRc:rcIn,rawRs:rsIn,
+        mixed:isMix,adj:r.shortfall
+      });
+    }
+  };
+  d.showModal();
+}
+
+function undoClose(){if(confirm('Batalkan tutup buku minggu ini? Bonus sisa akhir minggu akan dihapus (tabungan wajib awal tetap tersimpan).')){const c=cl(wk);c.del=true;put(c)}}
 function newGoal(){ask('Goal Baru',[{k:'name',l:'Nama goal'},{k:'target',l:'Target (Rp)',t:'number'}],o=>o.name&&put({type:'goal',name:o.name,target:nn(o.target)}))}
 function gAdd(id){ask('Alokasikan ke Goal',[{k:'pool',l:'Ambil dari',o:[['reserve','Dana Cadangan'],['skin','Tabungan Skincare']]},{k:'amt',l:'Jumlah (Rp)',t:'number'}],o=>{const a=nn(o.amt),p=pools();if(!a||a>(o.pool==='skin'?p.sk:p.rs))return alert('Jumlah tidak valid / saldo tidak cukup.');put({type:'gtx',goal:id,pool:o.pool,amt:a,date:td()})})}
 function gUse(id){ask('Tarik / Pakai Dana Goal',[{k:'amt',l:'Jumlah (Rp)',t:'number'},{k:'note',l:'Untuk apa'}],o=>{const a=nn(o.amt);if(!a||a>saved(id))return alert('Melebihi saldo goal.');put({type:'gtx',goal:id,pool:'out',amt:-a,date:td(),note:o.note||''})})}
@@ -548,17 +881,46 @@ const wnav=(w,n)=>`<div class="row" style="margin:6px 0 10px"><button class="gho
 
 function home(){
   const w=wk,D=wkData(w),c=cl(w),cur=w===mon(td());
-  const sb=savingsBreakdown();
+  const sb=savingsBreakdown(), cfg=getBudgetCfg();
+  const modeStr=cfg.saveMode==='pct'?`Auto-potong ${cfg.savePct}% di awal`:(cfg.saveMode==='fixed'?`Auto-potong ${rp(cfg.saveFixed)}/mg`:'Mode manual');
+
   let h=heroBanner(
-    'Ringkasan Mingguan',
-    'Pantau Arus Sangu & Pagu Harianmu',
-    `Total tabungan terkumpul saat ini ${rp(sb.total)} — tetap jaga ritme belanja agar sisa akhir minggu makin lega.`,
+    'Pay Yourself First · '+modeStr,
+    'Tabung di Awal, Belanja dari Sisa Operasional',
+    `Total aset tabungan terkumpul ${rp(sb.total)} — setiap minggu pasti ada tabungan wajib plus bonus dari sisa operasional.`,
     ICONS.shield,'rgba(129,140,248,.22)','rgba(52,211,153,.2)'
   );
   h+=wnav(w,weeks().indexOf(w)+1);
+
+  // Strip Status Tabungan Wajib Awal Minggu Ini
+  if(D.upfront>0){
+    const [uSk,uRs]=splitSaving(D.upfront);
+    h+=`<div class="pyf-strip">
+      <div class="pyf-left">
+        <div class="pyf-ico">${ICONS.lock}</div>
+        <div class="pyf-txt">
+          <strong>Tabungan Wajib Minggu Ini Terkunci: <span class="pos">${rp(D.upfront)}</span></strong>
+          <small>Cadangan 85% (${rp(uRs)}) + Skincare 15% (${rp(uSk)}) · Modal operasional bersih: <b>${rp(D.incOp)}</b></small>
+        </div>
+      </div>
+      <span class="pill badge-g">Pasti Tertabung ✓</span>
+    </div>`;
+  } else if(D.inc>0 && !c){
+    h+=`<div class="pyf-strip">
+      <div class="pyf-left">
+        <div class="pyf-ico" style="color:var(--w)">${ICONS.lock}</div>
+        <div class="pyf-txt">
+          <strong>Belum ada Tabungan Wajib Awal minggu ini</strong>
+          <small>Sangu masuk ${rp(D.inc)} masih 100% di operasional. Kunci sebagian sekarang agar pasti tertabung!</small>
+        </div>
+      </div>
+      <button style="padding:7px 12px;font-size:.8rem" onclick="lockUpfrontNow()">Kunci Sekarang</button>
+    </div>`;
+  }
+
   h+=`<div class="grid4">
-    <div class="card orn-glow" style="--card-glow:rgba(52,211,153,.18)"><div class="stat-top"><small>Sisa Cash</small><span class="stat-ico ico-mint">${ICONS.cash}</span></div><b>${rp(D.cash)}</b></div>
-    <div class="card orn-glow" style="--card-glow:rgba(56,189,248,.18)"><div class="stat-top"><small>Sisa Saldo</small><span class="stat-ico ico-sky">${ICONS.card}</span></div><b>${rp(D.sal)}</b></div>
+    <div class="card orn-glow" style="--card-glow:rgba(52,211,153,.18)"><div class="stat-top"><small>Cash Operasional</small><span class="stat-ico ico-mint">${ICONS.cash}</span></div><b>${rp(D.cash)}</b></div>
+    <div class="card orn-glow" style="--card-glow:rgba(56,189,248,.18)"><div class="stat-top"><small>Saldo Operasional</small><span class="stat-ico ico-sky">${ICONS.card}</span></div><b>${rp(D.sal)}</b></div>
     <div class="card orn-glow" style="--card-glow:rgba(129,140,248,.18)"><div class="stat-top"><small>Sangu Masuk</small><span class="stat-ico ico-indigo">${ICONS.inflow}</span></div><b>${rp(D.inc)}</b></div>
     <div class="card orn-glow" style="--card-glow:rgba(251,113,133,.18)"><div class="stat-top"><small>Pengeluaran</small><span class="stat-ico ico-peach">${ICONS.outflow}</span></div><b>${rp(D.out)}</b></div>
   </div>`;
@@ -571,10 +933,10 @@ function home(){
       : (pctUsed >= 80 ? `<span class="pill badge-w">Hampir Batas (${pctUsed}%)</span>` : `<span class="pill badge-g">Aman (${pctUsed}%)</span>`);
 
     const noteMsg = S.overToday > 0
-      ? `Kelebihan <b>${rp(S.overToday)}</b> hari ini tidak langsung memotong seluruh jatah besok—sistem meratakannya ke sisa hari aktif sehingga estimasi pagu besok tetap stabil di sekitar <b>${rp(S.tomorrowEst)}/hari</b> (ditopang sabuk penyangga ${S.bufferPct}%).`
+      ? `Kelebihan <b>${rp(S.overToday)}</b> hari ini tidak langsung memotong seluruh jatah besok—sistem meratakannya ke sisa hari aktif sehingga estimasi pagu besok tetap stabil di sekitar <b>${rp(S.tomorrowEst)}/hari</b>. Tabungan wajib awalmu tetap aman!`
       : (S.dayNum > S.activeDaysTarget
-          ? `Hari ke-${S.dayNum} (${S.dayName} — luar target ${S.activeDaysTarget} hari aktif). Gunakan sisa saldo dengan hemat agar menutup minggu tetap positif.`
-          : `Hari ke-${S.dayNum} (${S.dayName}) · Sisa ${S.remActiveDays} hari aktif menuju target ${S.activeDaysTarget} hari/minggu. Pagu hari ini terkunci stabil hingga malam.`);
+          ? `Hari ke-${S.dayNum} (${S.dayName} — luar target ${S.activeDaysTarget} hari aktif). Sisa operasional yang tidak terpakai hari ini akan jadi <b>Bonus Tabungan</b> saat Tutup Buku!`
+          : `Hari ke-${S.dayNum} (${S.dayName}) · Dihitung bersih dari sisa operasional (setelah potong tabungan awal) untuk sisa ${S.remActiveDays} hari aktif. Pagu hari ini terkunci stabil hingga malam.`);
 
     h+=`<div class="card orn-glow" style="--card-glow:rgba(99,102,241,.16)">
       <div class="row" style="margin-top:0">
@@ -584,7 +946,7 @@ function home(){
         </div>
         <div style="text-align:right">
           ${statusBadge}
-          <div style="margin-top:6px"><button class="ghost" style="padding:4px 10px;font-size:.75rem" onclick="cfgBudget()">Atur Pagu</button></div>
+          <div style="margin-top:6px"><button class="ghost" style="padding:4px 10px;font-size:.75rem" onclick="cfgBudget()">Atur Strategi</button></div>
         </div>
       </div>
       <div class="bar ${S.overToday>0?'warn':''}"><i style="width:${pctUsed}%"></i></div>
@@ -598,13 +960,37 @@ function home(){
   }
 
   h+=`<div class="acts"><button onclick="addTx()">+ Pengeluaran</button><button onclick="addIn()">+ Uang Sangu</button><button class="ghost" onclick="addTf()">Tukar Wadah</button><button class="ghost" onclick="closeBk()">Tutup Buku</button></div>`;
-  if(c){const real=c.rc+c.rs,g=real-D.theo,a=alloc(c);h+=`<div class="card orn-glow" style="--card-glow:rgba(52,211,153,.2)"><span class="card-sparkle">${ICONS.sparkle}</span><b>Sudah Tutup Buku</b>Uang real ${rp(real)} · Sistem ${rp(D.theo)}<br>Selisih (Uang Ghoib): <b class="${g>0?'pos':g<0?'neg':''}">${g>0?'+':''}${rp(g)}</b>Skincare 15%: ${rp(a[0])} · Cadangan 85%: ${rp(a[1])}<div class="row" style="margin-top:10px"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div></div>`}
+
+  if(c){
+    const bonus=Math.max(0,(c.rc||0)+(c.rs||0));
+    const totalSaved=weekSavedTotal(w);
+    const rawTotal=(c.rawRc!==undefined?c.rawRc:c.rc)+(c.rawRs!==undefined?c.rawRs:c.rs);
+    const ghost=c.mixed ? ((rawTotal - D.upfront) - D.theo) : (bonus - D.theo);
+    const a=splitSaving(totalSaved);
+    h+=`<div class="card orn-glow" style="--card-glow:rgba(52,211,153,.2)"><span class="card-sparkle">${ICONS.sparkle}</span>
+      <b>Sudah Tutup Buku · Total Ditabung: ${rp(totalSaved)}</b>
+      <small style="display:block;margin-top:3px">Tabungan Awal: ${rp(D.upfront)} + Bonus Sisa Operasional: ${rp(bonus)}${c.adj<0?' · Koreksi terpakai: '+rp(c.adj):''}</small>
+      Selisih (Uang Ghoib): <b style="display:inline;font-size:1em" class="${ghost>0?'pos':ghost<0?'neg':''}">${ghost>0?'+':''}${rp(ghost)}</b><br>
+      <small>Total Masuk Brankas → Cadangan 85%: ${rp(a[1])} · Skincare 15%: ${rp(a[0])}</small>
+      <div class="row" style="margin-top:10px"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div>
+    </div>`;
+  }
+
   const H=[];
-  L('in').forEach(r=>r.week===w&&H.push([r.date,'Sangu Masuk'+(r.note?' · '+r.note:''),`Cash ${rp(r.cash)} / Saldo ${rp(r.saldo)}`,r.id,r.updatedAt]));
+  L('in').forEach(r=>{
+    if(r.week!==w) return;
+    const u=(r.saveCash||0)+(r.saveSaldo||0);
+    const isLockOnly=(r.cash||0)===0&&(r.saldo||0)===0&&u>0;
+    const title=isLockOnly?'Kunci Tabungan Awal':'Sangu Masuk'+(r.note?' · '+r.note:'');
+    const sub=isLockOnly
+      ? `Potong tabungan awal ${rp(u)}`
+      : `Cash ${rp(r.cash)} / Saldo ${rp(r.saldo)}`+(u>0?` · Tabung awal ${rp(u)}`:'');
+    H.push([r.date,title,sub,r.id,r.updatedAt]);
+  });
   L('tx').forEach(r=>r.week===w&&H.push([r.date,cn(r.cat)+(r.note?' · '+r.note:''),rp(r.amt)+' · '+({cash:'Cash',saldo:'Saldo',skin:'Tab. Skincare'}[r.method]),r.id,r.updatedAt]));
   L('tf').forEach(r=>mon(r.date)===w&&H.push([r.date,'Tukar: '+(r.from==='cash'?'Cash → Saldo':'Saldo → Cash'),rp(r.amt)+(r.fee?' + admin '+rp(r.fee):''),r.id,r.updatedAt]));
   H.sort((a,b)=>b[0].localeCompare(a[0])||b[4]-a[4]);
-  return h+'<h4 style="margin:18px 0 8px">Riwayat Minggu Ini</h4>'+(H.map(x=>`<div class="card row" style="padding:12px 15px;margin:8px 0"><div><strong>${esc(x[1])}</strong><br><small>${x[0]} · ${esc(x[2])}</small></div><button class="ghost" style="padding:6px 10px" onclick="del('${x[3]}')">✕</button></div>`).join('')||'<div class="empty-chart">Belum ada transaksi tercatat minggu ini. Mulai dengan tombol <b>+ Uang Sangu</b> atau <b>+ Pengeluaran</b>.</div>');
+  return h+'<h4 style="margin:18px 0 8px">Riwayat Minggu Ini</h4>'+(H.map(x=>`<div class="card row" style="padding:12px 15px;margin:8px 0"><div><strong>${esc(x[1])}</strong><br><small>${x[0]} · ${esc(x[2])}</small></div><button class="ghost" style="padding:6px 10px" onclick="del('${x[3]}')">✕</button></div>`).join('')||'<div class="empty-chart">Belum ada transaksi tercatat minggu ini. Mulai dengan tombol <b>+ Uang Sangu</b> — sistem akan langsung membantu menyisihkan tabungan wajibmu!</div>');
 }
 
 function matrix(){
@@ -625,8 +1011,8 @@ function goalsTab(){
   const p=pools(),sb=savingsBreakdown();
   const hero=heroBanner(
     'Brankas & Goals Tabungan',
-    'Arahkan Sisa Sangu ke Target Nyata',
-    `Total aset tabungan aktif: ${rp(sb.total)} (terbagi antara tabungan biasa & goals).`,
+    'Arahkan Tabungan Awal & Bonus Sisa ke Target Nyata',
+    `Total aset tabungan aktif: ${rp(sb.total)} (otomatis terisi dari potongan awal mingguan + bonus sisa tutup buku).`,
     ICONS.star,'rgba(52,211,153,.24)','rgba(252,211,77,.2)'
   );
   return hero+`<div class="grid2">
@@ -649,18 +1035,16 @@ function buildLegend(items,total){
 }
 
 function chartsTab(){
-  // Hitung data awal untuk legend & center label donut
   const catMap={};
   L('tx').forEach(t=>{const n=cn(t.cat);catMap[n]=(catMap[n]||0)+t.amt});
   const catItems=Object.entries(catMap).sort((a,b)=>b[1]-a[1]).map(([label,val])=>({label,val}));
   const catTotal=catItems.reduce((a,x)=>a+x.val,0);
-
   const sav=savingsBreakdown();
 
   const hero=heroBanner(
     'Analitik & Visualisasi',
     'Ringkasan Visual Keuanganmu',
-    'Semua grafik disusun ringkas dengan warna lembut agar kamu mudah membaca pola belanja dan alokasi tabungan sekaligus.',
+    'Pantau proporsi pengeluaran, alokasi tabungan (goals vs biasa), dan total tabungan mingguan (potongan awal + bonus sisa).',
     ICONS.pie,'rgba(196,181,253,.24)','rgba(253,164,175,.2)'
   );
 
@@ -676,7 +1060,7 @@ function chartsTab(){
         <div class="donut-wrap"><canvas id="c4"></canvas><div class="donut-center"><small>Total Tabungan</small><strong>${rpShort(sav.total)}</strong></div></div>
         ${buildLegend(sav.items,sav.total)}
       </div>`
-    : `<div class="empty-chart">Belum ada saldo tabungan. Lakukan <b>Tutup Buku</b> di akhir minggu agar komposisi tabungan & goals muncul di sini.</div>`;
+    : `<div class="empty-chart">Belum ada saldo tabungan. Input <b>+ Uang Sangu</b> (potong awal) atau lakukan <b>Tutup Buku</b> agar komposisi tabungan muncul di sini.</div>`;
 
   return hero+`<div class="charts-grid">
     <div class="card chart-card orn-glow" style="--card-glow:rgba(253,164,175,.2)">
@@ -706,8 +1090,8 @@ function chartsTab(){
     <div class="card chart-card orn-glow" style="--card-glow:rgba(129,140,248,.18)">
       <div class="chart-head">
         <div>
-          <h3 class="chart-title">Sangu vs Pengeluaran vs Sisa Real</h3>
-          <p class="chart-sub">Perbandingan mingguan (M1 hingga terbaru)</p>
+          <h3 class="chart-title">Sangu vs Pengeluaran vs Total Ditabung</h3>
+          <p class="chart-sub">Termasuk tabungan wajib awal + bonus sisa tiap minggu</p>
         </div>
       </div>
       <div class="chart-box"><canvas id="c1"></canvas></div>
@@ -717,7 +1101,7 @@ function chartsTab(){
       <div class="chart-head">
         <div>
           <h3 class="chart-title">Pertumbuhan Akumulasi Tabungan</h3>
-          <p class="chart-sub">Kenaikan Dana Cadangan (85%) & Skincare (15%)</p>
+          <p class="chart-sub">Kenaikan kumulatif Dana Cadangan (85%) & Skincare (15%)</p>
         </div>
       </div>
       <div class="chart-box"><canvas id="c2"></canvas></div>
@@ -732,13 +1116,13 @@ function charts(){
   const gridCol=dark?'rgba(148,163,184,.12)':'rgba(100,116,139,.12)';
   const borderCol=dark?'#151d30':'#ffffff';
 
-  const W=weeks(),D=W.map(wkData),C=W.map(cl),lb=W.map((w,i)=>'M'+(i+1));
+  const W=weeks(),D=W.map(wkData),lb=W.map((w,i)=>'M'+(i+1));
+  const W_SAVED=W.map(weekSavedTotal);
   let sk=0,rs=0;
-  const A=C.map(c=>{if(c){const a=alloc(c);sk+=a[0];rs+=a[1]}return[rs,sk]});
+  const A=W_SAVED.map(tot=>{const a=splitSaving(tot);sk+=a[0];rs+=a[1];return[rs,sk]});
 
   const destroy=id=>{if(ch[id]){ch[id].destroy();delete ch[id]}};
 
-  // 1. Bar Chart: Soft Rounded Bars
   destroy('c1');
   if($('#c1')){
     ch['c1']=new Chart($('#c1'),{
@@ -748,7 +1132,7 @@ function charts(){
         datasets:[
           {label:'Sangu Masuk',data:D.map(d=>d.inc),backgroundColor:'rgba(129,140,248,.82)',hoverBackgroundColor:'#818cf8',borderRadius:7,borderSkipped:false},
           {label:'Pengeluaran',data:D.map(d=>d.out),backgroundColor:'rgba(253,164,175,.85)',hoverBackgroundColor:'#fda4af',borderRadius:7,borderSkipped:false},
-          {label:'Sisa Real',data:C.map(c=>c?c.rc+c.rs:null),backgroundColor:'rgba(94,234,212,.85)',hoverBackgroundColor:'#5eead4',borderRadius:7,borderSkipped:false}
+          {label:'Total Ditabung',data:W_SAVED,backgroundColor:'rgba(94,234,212,.85)',hoverBackgroundColor:'#5eead4',borderRadius:7,borderSkipped:false}
         ]
       },
       options:{
@@ -766,7 +1150,6 @@ function charts(){
     });
   }
 
-  // 2. Line Chart: Smooth Soft Area Curves
   destroy('c2');
   if($('#c2')){
     ch['c2']=new Chart($('#c2'),{
@@ -793,7 +1176,6 @@ function charts(){
     });
   }
 
-  // 3. Donut Komposisi Kategori — Animasi Mengisi Perlahan (Sweep) & Lembut
   destroy('c3');
   if($('#c3')){
     const m={};L('tx').forEach(t=>{const n=cn(t.cat);m[n]=(m[n]||0)+t.amt});
@@ -825,7 +1207,6 @@ function charts(){
     }
   }
 
-  // 4. Donut Komposisi Total Tabungan (Goals vs Tabungan Biasa) — Animasi Mengisi Perlahan
   destroy('c4');
   if($('#c4')){
     const sav=savingsBreakdown();
@@ -859,14 +1240,15 @@ function charts(){
 
 function more(){
   const cfg=getBudgetCfg();
+  const cutDesc=cfg.saveMode==='pct'?`Potong awal ${cfg.savePct}%`:(cfg.saveMode==='fixed'?`Potong awal ${rp(cfg.saveFixed)}/minggu`:'Potong awal nonaktif');
   const hero=heroBanner(
     'Pengaturan & Cadangan',
     'Sesuaikan Aplikasi Dengan Gayamu',
-    'Atur akun Google, strategi pagu harian, daftar kategori, serta backup data JSON & laporan CSV.',
+    'Atur akun Google, strategi potong tabungan di awal & pagu harian, daftar kategori, serta backup data.',
     ICONS.sliders,'rgba(129,140,248,.22)','rgba(253,186,116,.2)'
   );
   return hero+`<div class="card orn-glow" style="--card-glow:rgba(129,140,248,.16)"><b>${user?esc(user.displayName||user.email):'Mode Guest'}</b><small>${user?esc(user.email):'Data hanya di perangkat ini sampai kamu masuk dengan Google.'}</small><div class="row" style="margin-top:10px">${user?'<button onclick="sync()">Sync Sekarang</button>':'<button onclick="login()">Masuk dengan Google</button>'}</div></div>
-  <div class="card"><div class="row"><div><b>Strategi Pagu Harian</b><small>${cfg.activeDays} hari aktif/minggu · Sabuk penyangga ${cfg.bufferPct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
+  <div class="card"><div class="row"><div><b>Strategi Auto-Tabung & Pagu</b><small>${cutDesc} · ${cfg.activeDays} hari aktif/mg · Penyangga ${cfg.bufferPct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
   <div class="card"><div class="row"><b>Kategori</b><button onclick="editCat()">+ Tambah</button></div>${cats().map(c=>`<div class="row"><span>${esc(c.name)} ${c.arch?'<small>(arsip)</small>':''}</span><button class="ghost" onclick="editCat('${c.id}')">Edit</button></div>`).join('')}</div>
   <div class="card"><b>Backup & Ekspor</b><div class="acts"><button class="ghost" onclick="expJson()">Export JSON</button><button class="ghost" onclick="$('#imp').click()">Import JSON</button><button class="ghost" onclick="expCsv()">Export CSV</button></div></div>`;
 }
@@ -883,10 +1265,10 @@ function dl(n,t,m){const a=document.createElement('a');a.href=URL.createObjectUR
 const expJson=()=>dl('sangutracker-'+td()+'.json',JSON.stringify({v:1,recs:Object.values(R)}),'application/json');
 $('#imp').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());(j.recs||[]).forEach(r=>{if(r&&r.id&&r.type&&(!R[r.id]||r.updatedAt>R[r.id].updatedAt))R[r.id]=r});save();Object.values(R).forEach(r=>r.updatedAt>0&&push(r));render();alert('Import selesai.')}catch(x){alert('File tidak valid.')}e.target.value=''};
 function expCsv(){const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},o=[['Jenis','Tanggal','Minggu','Kategori/Keterangan','Metode','Jumlah']];
- L('in').forEach(r=>o.push(['Sangu',r.date,r.week,r.note,'Cash '+r.cash+' / Saldo '+r.saldo,r.cash+r.saldo]));
+ L('in').forEach(r=>{const u=(r.saveCash||0)+(r.saveSaldo||0);o.push(['Sangu',r.date,r.week,(r.note||'')+(u>0?' (Tabung awal '+u+')':''),'Cash '+r.cash+' / Saldo '+r.saldo,r.cash+r.saldo])});
  L('tx').forEach(r=>o.push(['Pengeluaran',r.date,r.week,cn(r.cat)+(r.note?' - '+r.note:''),r.method,r.amt]));
  L('tf').forEach(r=>o.push(['Tukar',r.date,mon(r.date),r.from+'->'+r.to+' admin '+(r.fee||0),'',r.amt]));
- L('close').forEach(c=>{const a=alloc(c);o.push(['Tutup Buku','',c.week,'Skincare '+a[0]+' / Cadangan '+a[1],'Real C'+c.rc+' S'+c.rs,c.rc+c.rs])});
+ L('close').forEach(c=>{const tot=weekSavedTotal(c.week),a=splitSaving(tot);o.push(['Tutup Buku','',c.week,'Total Tabung '+tot+' (Skincare '+a[0]+' / Cadangan '+a[1]+')','Bonus C'+c.rc+' S'+c.rs,tot])});
  dl('laporan-'+td()+'.csv',o.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
 init();
 </script>
