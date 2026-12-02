@@ -8,13 +8,19 @@
 :root{
   --bg:#f3f5fb;--c:#ffffff;--c2:#f8fafc;--t:#0f172a;--m:#64748b;
   --p:#4f46e5;--p2:#10b981;--p-soft:rgba(79,70,229,.12);
-  --g:#15803d;--r:#dc2626;--b:#e2e8f0;--sh:0 4px 20px rgba(15,23,42,.05)
+  --g:#15803d;--g-soft:rgba(21,128,61,.12);
+  --w:#d97706;--w-soft:rgba(217,119,6,.12);
+  --r:#dc2626;--r-soft:rgba(220,38,38,.12);
+  --b:#e2e8f0;--sh:0 4px 20px rgba(15,23,42,.05)
 }
 @media(prefers-color-scheme:dark){
   :root{
     --bg:#0b0f19;--c:#131927;--c2:#192133;--t:#f1f5f9;--m:#94a3b8;
     --p:#818cf8;--p2:#34d399;--p-soft:rgba(129,140,248,.16);
-    --g:#4ade80;--r:#f87171;--b:#232d42;--sh:0 6px 24px rgba(0,0,0,.35)
+    --g:#4ade80;--g-soft:rgba(74,222,128,.14);
+    --w:#fbbf24;--w-soft:rgba(251,191,36,.14);
+    --r:#f87171;--r-soft:rgba(248,113,113,.15);
+    --b:#232d42;--sh:0 6px 24px rgba(0,0,0,.35)
   }
 }
 *{box-sizing:border-box}
@@ -77,6 +83,10 @@ main{max-width:860px;margin:auto;padding:14px}
 .card b{display:block;font-size:1.22em;margin-top:2px}
 small,.m{color:var(--m)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid2 .card{margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mini-box{background:var(--c2);border:1px solid var(--b);border-radius:11px;padding:9px 10px}
+.mini-box small{display:block;font-size:.73rem}
+.mini-box strong{font-size:.96rem;display:block;margin-top:2px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
 button{background:var(--p);color:#fff;border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.15s}
 button:hover{filter:brightness(1.07)}
@@ -85,14 +95,19 @@ button.ghost:hover{background:var(--p-soft)}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
 @media(min-width:768px){.acts{grid-template-columns:repeat(4,1fr)}}
 
-.pill{font-size:.76rem;padding:4px 10px;border-radius:99px;border:1px solid var(--b);font-weight:600}
-.ok,.pos{color:var(--g)}.wip{color:#d97706}.off,.neg{color:var(--r)}
-.bar{height:9px;background:var(--b);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2))}
+.pill{font-size:.74rem;padding:4px 10px;border-radius:99px;border:1px solid var(--b);font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.ok,.pos{color:var(--g)}.wip{color:var(--w)}.off,.neg{color:var(--r)}
+.badge-g{background:var(--g-soft);color:var(--g);border-color:transparent}
+.badge-w{background:var(--w-soft);color:var(--w);border-color:transparent}
+.badge-r{background:var(--r-soft);color:var(--r);border-color:transparent}
+.bar{height:9px;background:var(--b);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2));transition:width .25s}
+.bar.warn i{background:linear-gradient(90deg,#f59e0b,#ef4444)}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.86em}td,th{padding:8px;border-bottom:1px solid var(--b);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--c)}
-dialog{border:1px solid var(--b);border-radius:18px;background:var(--c);color:var(--t);width:min(92vw,430px);padding:18px}dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
+dialog{border:1px solid var(--b);border-radius:18px;background:var(--c);color:var(--t);width:min(92vw,440px);padding:18px}dialog::backdrop{background:#0008;backdrop-filter:blur(2px)}
 label{display:block;margin:9px 0;font-size:.86em;color:var(--m);font-weight:500}input,select{width:100%;padding:10px;margin-top:4px;border:1px solid var(--b);border-radius:10px;background:var(--bg);color:var(--t);font:inherit}
 #gate{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center;padding:24px}#gate[hidden]{display:none}
 .av{width:30px;height:30px;border-radius:50%;vertical-align:middle;border:1px solid var(--b)}canvas{max-width:100%}
+.hint{font-size:.78rem;color:var(--m);background:var(--c2);padding:8px 10px;border-radius:10px;border:1px solid var(--b);margin-top:8px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -149,7 +164,8 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const rp=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID'),nn=x=>Math.max(0,Math.round(+x||0));
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},td=()=>iso(new Date());
 const addD=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return iso(x)},di=d=>(new Date(d+'T00:00:00').getDay()+6)%7,mon=d=>addD(d,-di(d));
-const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],PAL=['#4f46e5','#f59e0b','#16a34a','#ec4899','#06b6d4','#8b5cf6','#ef4444','#84cc16'];
+const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],FULL_DAYS=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+const PAL=['#4f46e5','#f59e0b','#16a34a','#ec4899','#06b6d4','#8b5cf6','#ef4444','#84cc16'];
 const DEF=[['c_makan','Makan Pokok'],['c_bensin','Bensin'],['c_parkir','Parkir'],['c_jajan','Jajan/Kopi'],['c_kuliah','Kebutuhan Kuliah/Lain'],['c_pay','Paylater'],['c_skin','Belanja Skincare']];
 
 // Custom SVG Icons untuk Navigasi Tab
@@ -182,12 +198,97 @@ function init(){addEventListener('offline',()=>user&&setSt('Mode Offline'));addE
   user=u;load();Object.values(g).forEach(r=>{if(!R[r.id]||r.updatedAt>R[r.id].updatedAt)R[r.id]=r});localStorage.removeItem('sg_guest');seed();save();first=1;setSt('Menyimpan...');listen()}
   else{unsub&&unsub();user=null;load();seed();setSt('Guest (lokal)')}gateCheck();render()})}
 
-// ===== Perhitungan =====
-function wkData(w){let cash=0,sal=0,out=0;
- L('in').forEach(r=>{if(r.week===w){cash+=r.cash;sal+=r.saldo}});const inc=cash+sal;
- L('tx').forEach(r=>{if(r.week===w&&r.src!=='skin'){out+=r.amt;r.method==='cash'?cash-=r.amt:sal-=r.amt}});
- L('tf').forEach(r=>{if(mon(r.date)!==w)return;const f=r.fee||0;out+=f;if(r.from==='cash'){cash-=r.amt+f;sal+=r.amt}else{sal-=r.amt+f;cash+=r.amt}});
- return{cash,sal,inc,out,theo:cash+sal}}
+// ===== Pengaturan Strategi Pagu Adaptif =====
+// Tersinkronisasi via record khusus id: 'cfg_budget'
+function getBudgetCfg(){
+  const c=R['cfg_budget'];
+  return {
+    activeDays: (c && !c.del && c.activeDays) ? Number(c.activeDays) : 5, // Default 5 (Sen-Jum)
+    bufferPct: (c && !c.del && c.bufferPct !== undefined) ? Number(c.bufferPct) : 10 // Default 10% cadangan penyangga
+  };
+}
+function cfgBudget(){
+  const cur=getBudgetCfg();
+  ask('Pengaturan Pagu Harian Adaptif',[
+    {k:'activeDays',l:'Target Hari Aktif per Minggu',o:[
+      ['5','5 Hari Aktif (Senin – Jumat, akhir pekan hemat)'],
+      ['6','6 Hari Aktif (Senin – Sabtu)'],
+      ['7','7 Hari Penuh (Senin – Minggu)']
+    ],v:String(cur.activeDays)},
+    {k:'bufferPct',l:'Sabuk Penyangga Mingguan (Anti-Jomplang)',o:[
+      ['0','0% — Bagi penuh tanpa cadangan penyangga'],
+      ['10','10% — Disarankan (serap kejutan bensin/tugas)'],
+      ['15','15% — Ekstra aman (rem pengeluaran lebih kuat)'],
+      ['20','20% — Ketat (maksimalkan sisa tabungan)']
+    ],v:String(cur.bufferPct)}
+  ],o=>{
+    put({id:'cfg_budget',type:'cfg',activeDays:Number(o.activeDays)||5,bufferPct:Number(o.bufferPct)||0});
+  });
+}
+
+// ===== Perhitungan Keuangan & Adaptive Daily Pacing =====
+function wkData(w){
+  let cash=0,sal=0,out=0;
+  L('in').forEach(r=>{if(r.week===w){cash+=r.cash;sal+=r.saldo}});
+  const inc=cash+sal;
+  L('tx').forEach(r=>{if(r.week===w&&r.src!=='skin'){out+=r.amt;r.method==='cash'?cash-=r.amt:sal-=r.amt}});
+  L('tf').forEach(r=>{if(mon(r.date)!==w)return;const f=r.fee||0;out+=f;if(r.from==='cash'){cash-=r.amt+f;sal+=r.amt}else{sal-=r.amt+f;cash+=r.amt}});
+  return{cash,sal,inc,out,theo:cash+sal};
+}
+
+// Strategi Paling Fleksibel: Pagu Harian Terkunci (Morning Lock) + Sabuk Penyangga (Buffer) + Penyerapan Bertahap
+function calcDailySafe(w){
+  const today=td();
+  const dayIdx=di(today); // 0=Senin, 1=Selasa, 2=Rabu, ..., 6=Minggu
+  const cfg=getBudgetCfg();
+
+  // Hitung pengeluaran khusus hari ini (tidak termasuk belanja dari Tabungan Skincare)
+  let spentToday=0;
+  L('tx').forEach(r=>{if(r.week===w && r.date===today && r.src!=='skin') spentToday+=r.amt});
+  L('tf').forEach(r=>{if(r.date===today) spentToday+=(r.fee||0)});
+
+  const D=wkData(w);
+  // Saldo tersedia pada AWAL hari ini (sebelum pengeluaran hari ini dikurangkan)
+  const startOfDayPool = D.theo + spentToday;
+
+  // Hitung sisa hari aktif mulai hari ini sampai target hari aktif minggu ini (minimal 1 hari agar tidak dibagi 0 di akhir pekan)
+  const remActiveDays = Math.max(1, cfg.activeDays - dayIdx);
+  const remCalendarDays = 7 - dayIdx; // Sisa hari kalender menuju Minggu (Rabu = 5 hari)
+
+  // Pisahkan Sabuk Penyangga (Buffer) dari dana operasional yang dibagi
+  const bufferNominal = Math.max(0, Math.round(startOfDayPool * (cfg.bufferPct / 100)));
+  const distributablePool = Math.max(0, startOfDayPool - bufferNominal);
+
+  // Pagu Harian Terkunci untuk HARI INI (stabil sepanjang hari, tidak berubah saat input transaksi hari ini)
+  const dailyCap = Math.max(0, Math.round(distributablePool / remActiveDays));
+
+  // Sisa jatah untuk hari ini
+  const remToday = dailyCap - spentToday;
+  const overToday = Math.max(0, spentToday - dailyCap);
+
+  // Proyeksi Jatah Besok (Smooth Absorption: jika hari ini kebablasan, kelebihan diserap rata ke hari aktif setelah hari ini)
+  const remAfterToday = Math.max(1, cfg.activeDays - (dayIdx + 1));
+  const nextDayPool = Math.max(0, D.theo - Math.round(Math.max(0, D.theo) * (cfg.bufferPct / 100)));
+  const tomorrowEst = dayIdx < 6 ? Math.round(nextDayPool / remAfterToday) : 0;
+
+  return {
+    dayNum: dayIdx + 1,
+    dayName: FULL_DAYS[dayIdx],
+    remActiveDays,
+    remCalendarDays,
+    activeDaysTarget: cfg.activeDays,
+    bufferPct: cfg.bufferPct,
+    bufferNominal,
+    startOfDayPool,
+    dailyCap,
+    spentToday,
+    remToday,
+    overToday,
+    tomorrowEst,
+    totalRemWeek: D.theo
+  };
+}
+
 const alloc=c=>{const b=Math.max(0,c.rc+c.rs),s=Math.round(b*.15);return[s,b-s]};
 function pools(){let sk=0,rs=0;L('close').forEach(c=>{const a=alloc(c);sk+=a[0];rs+=a[1]});L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});L('gtx').forEach(g=>{if(g.amt>0){g.pool==='skin'?sk-=g.amt:rs-=g.amt}});return{sk,rs}}
 const saved=id=>L('gtx').filter(x=>x.goal===id).reduce((a,x)=>a+x.amt,0);
@@ -213,17 +314,55 @@ const mv=n=>{const w=addD(wk,7*n);if(w<=mon(td())){wk=w;render()}};
 
 // ===== Tampilan =====
 const wnav=(w,n)=>`<div class="row"><button class="ghost" onclick="mv(-1)">◀</button><b>${n?'Minggu '+n+' · ':''}${w.slice(8)}/${w.slice(5,7)} – ${addD(w,6).slice(8)}/${addD(w,6).slice(5,7)}</b><button class="ghost" onclick="mv(1)">▶</button></div>`;
-function home(){const w=wk,D=wkData(w),c=cl(w),cur=w===mon(td()),left=cur?7-di(td()):0;
- let h=wnav(w,weeks().indexOf(w)+1)+`<div class="grid2"><div class="card"><small>Sisa Cash</small><b>${rp(D.cash)}</b></div><div class="card"><small>Sisa Saldo</small><b>${rp(D.sal)}</b></div><div class="card"><small>Sangu Masuk</small><b>${rp(D.inc)}</b></div><div class="card"><small>Pengeluaran</small><b>${rp(D.out)}</b></div></div>`;
- if(cur)h+=`<div class="card"><small>Batas Aman Jajan Hari Ini (sisa ${rp(D.theo)} ÷ ${left} hari)</small><b class="${D.theo>0?'pos':'neg'}">${rp(Math.max(0,D.theo)/left)}</b></div>`;
- h+=`<div class="acts"><button onclick="addTx()">+ Pengeluaran</button><button onclick="addIn()">+ Uang Sangu</button><button class="ghost" onclick="addTf()">Tukar Wadah</button><button class="ghost" onclick="closeBk()">Tutup Buku</button></div>`;
- if(c){const real=c.rc+c.rs,g=real-D.theo,a=alloc(c);h+=`<div class="card"><b>Sudah Tutup Buku</b>Uang real ${rp(real)} · Sistem ${rp(D.theo)}<br>Selisih (Uang Ghoib): <b class="${g>0?'pos':g<0?'neg':''}">${g>0?'+':''}${rp(g)}</b>Skincare 15%: ${rp(a[0])} · Cadangan 85%: ${rp(a[1])}<div class="row"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div></div>`}
- const H=[];
- L('in').forEach(r=>r.week===w&&H.push([r.date,'Sangu Masuk'+(r.note?' · '+r.note:''),`Cash ${rp(r.cash)} / Saldo ${rp(r.saldo)}`,r.id,r.updatedAt]));
- L('tx').forEach(r=>r.week===w&&H.push([r.date,cn(r.cat)+(r.note?' · '+r.note:''),rp(r.amt)+' · '+({cash:'Cash',saldo:'Saldo',skin:'Tab. Skincare'}[r.method]),r.id,r.updatedAt]));
- L('tf').forEach(r=>mon(r.date)===w&&H.push([r.date,'Tukar: '+(r.from==='cash'?'Cash → Saldo':'Saldo → Cash'),rp(r.amt)+(r.fee?' + admin '+rp(r.fee):''),r.id,r.updatedAt]));
- H.sort((a,b)=>b[0].localeCompare(a[0])||b[4]-a[4]);
- return h+'<h4 style="margin:16px 0 8px">Riwayat Minggu Ini</h4>'+(H.map(x=>`<div class="card row"><div><strong>${esc(x[1])}</strong><br><small>${x[0]} · ${esc(x[2])}</small></div><button class="ghost" onclick="del('${x[3]}')">✕</button></div>`).join('')||'<small>Belum ada data minggu ini.</small>')}
+
+function home(){
+  const w=wk,D=wkData(w),c=cl(w),cur=w===mon(td());
+  let h=wnav(w,weeks().indexOf(w)+1)+`<div class="grid2"><div class="card"><small>Sisa Cash</small><b>${rp(D.cash)}</b></div><div class="card"><small>Sisa Saldo</small><b>${rp(D.sal)}</b></div><div class="card"><small>Sangu Masuk</small><b>${rp(D.inc)}</b></div><div class="card"><small>Pengeluaran</small><b>${rp(D.out)}</b></div></div>`;
+
+  if(cur){
+    const S=calcDailySafe(w);
+    const pctUsed = S.dailyCap > 0 ? Math.min(100, Math.round((S.spentToday / S.dailyCap) * 100)) : (S.spentToday > 0 ? 100 : 0);
+    const statusBadge = S.overToday > 0
+      ? `<span class="pill badge-r">Melewati Pagu +${rp(S.overToday)}</span>`
+      : (pctUsed >= 80 ? `<span class="pill badge-w">Hampir Batas (${pctUsed}%)</span>` : `<span class="pill badge-g">Aman (${pctUsed}%)</span>`);
+
+    const noteMsg = S.overToday > 0
+      ? `Kelebihan <b>${rp(S.overToday)}</b> hari ini tidak langsung memotong seluruh jatah besok—sistem meratakannya ke sisa hari aktif sehingga estimasi pagu besok tetap stabil di sekitar <b>${rp(S.tomorrowEst)}/hari</b> (ditopang sabuk penyangga ${S.bufferPct}%).`
+      : (S.dayNum > S.activeDaysTarget
+          ? `Hari ke-${S.dayNum} (${S.dayName} — luar target ${S.activeDaysTarget} hari aktif). Gunakan sisa saldo dengan hemat agar menutup minggu tetap positif.`
+          : `Hari ke-${S.dayNum} (${S.dayName}) · Sisa ${S.remActiveDays} hari aktif menuju target ${S.activeDaysTarget} hari/minggu. Pagu hari ini terkunci stabil hingga malam.`);
+
+    h+=`<div class="card">
+      <div class="row" style="margin-top:0">
+        <div>
+          <small>Pagu Aman Hari Ini (${S.dayName}, Hari ke-${S.dayNum})</small>
+          <b class="${S.dailyCap>0?'pos':'neg'}" style="font-size:1.35em">${rp(S.dailyCap)}</b>
+        </div>
+        <div style="text-align:right">
+          ${statusBadge}
+          <div style="margin-top:6px"><button class="ghost" style="padding:4px 9px;font-size:.75rem" onclick="cfgBudget()">Atur Pagu</button></div>
+        </div>
+      </div>
+      <div class="bar ${S.overToday>0?'warn':''}"><i style="width:${pctUsed}%"></i></div>
+      <div class="grid3">
+        <div class="mini-box"><small>Terpakai Hari Ini</small><strong>${rp(S.spentToday)}</strong></div>
+        <div class="mini-box"><small>${S.remToday>=0?'Sisa Jatah Hari Ini':'Kelebihan Hari Ini'}</small><strong class="${S.remToday>=0?'pos':'neg'}">${rp(Math.abs(S.remToday))}</strong></div>
+        <div class="mini-box"><small>Penyangga (${S.bufferPct}%)</small><strong>${rp(S.bufferNominal)}</strong></div>
+      </div>
+      <div class="hint">${noteMsg}</div>
+    </div>`;
+  }
+
+  h+=`<div class="acts"><button onclick="addTx()">+ Pengeluaran</button><button onclick="addIn()">+ Uang Sangu</button><button class="ghost" onclick="addTf()">Tukar Wadah</button><button class="ghost" onclick="closeBk()">Tutup Buku</button></div>`;
+  if(c){const real=c.rc+c.rs,g=real-D.theo,a=alloc(c);h+=`<div class="card"><b>Sudah Tutup Buku</b>Uang real ${rp(real)} · Sistem ${rp(D.theo)}<br>Selisih (Uang Ghoib): <b class="${g>0?'pos':g<0?'neg':''}">${g>0?'+':''}${rp(g)}</b>Skincare 15%: ${rp(a[0])} · Cadangan 85%: ${rp(a[1])}<div class="row"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div></div>`}
+  const H=[];
+  L('in').forEach(r=>r.week===w&&H.push([r.date,'Sangu Masuk'+(r.note?' · '+r.note:''),`Cash ${rp(r.cash)} / Saldo ${rp(r.saldo)}`,r.id,r.updatedAt]));
+  L('tx').forEach(r=>r.week===w&&H.push([r.date,cn(r.cat)+(r.note?' · '+r.note:''),rp(r.amt)+' · '+({cash:'Cash',saldo:'Saldo',skin:'Tab. Skincare'}[r.method]),r.id,r.updatedAt]));
+  L('tf').forEach(r=>mon(r.date)===w&&H.push([r.date,'Tukar: '+(r.from==='cash'?'Cash → Saldo':'Saldo → Cash'),rp(r.amt)+(r.fee?' + admin '+rp(r.fee):''),r.id,r.updatedAt]));
+  H.sort((a,b)=>b[0].localeCompare(a[0])||b[4]-a[4]);
+  return h+'<h4 style="margin:16px 0 8px">Riwayat Minggu Ini</h4>'+(H.map(x=>`<div class="card row"><div><strong>${esc(x[1])}</strong><br><small>${x[0]} · ${esc(x[2])}</small></div><button class="ghost" onclick="del('${x[3]}')">✕</button></div>`).join('')||'<small>Belum ada data minggu ini.</small>');
+}
+
 function matrix(){const w=wk,tx=L('tx').filter(r=>r.week===w),tf=L('tf').filter(r=>mon(r.date)===w);
  const rows=cats().filter(c=>!c.arch||tx.some(t=>t.cat===c.id)).map(c=>{const v=Array(7).fill(0);tx.filter(t=>t.cat===c.id).forEach(t=>v[di(t.date)]+=t.amt);return[c.name,v]});
  const fv=Array(7).fill(0);tf.forEach(t=>fv[di(t.date)]+=t.fee||0);if(fv.some(x=>x))rows.push(['Biaya Admin',fv]);
@@ -236,7 +375,8 @@ function charts(){if(typeof Chart==='undefined')return;const W=weeks(),D=W.map(w
  mk('c1','bar',{labels:lb,datasets:[{label:'Sangu Masuk',data:D.map(d=>d.inc)},{label:'Pengeluaran',data:D.map(d=>d.out)},{label:'Sisa Real',data:C.map(c=>c?c.rc+c.rs:null)}]});
  mk('c2','line',{labels:lb,datasets:[{label:'Dana Cadangan 85%',data:A.map(a=>a[0]),tension:.3},{label:'Tabungan Skincare 15%',data:A.map(a=>a[1]),tension:.3}]});
  const m={};L('tx').forEach(t=>{const n=cn(t.cat);m[n]=(m[n]||0)+t.amt});mk('c3','doughnut',{labels:Object.keys(m),datasets:[{data:Object.values(m)}]})}
-function more(){return`<div class="card"><b>${user?esc(user.displayName||user.email):'Mode Guest'}</b><small>${user?esc(user.email):'Data hanya di perangkat ini sampai kamu masuk dengan Google.'}</small><div class="row" style="margin-top:10px">${user?'<button onclick="sync()">Sync Sekarang</button>':'<button onclick="login()">Masuk dengan Google</button>'}</div></div>
+function more(){const cfg=getBudgetCfg();return`<div class="card"><b>${user?esc(user.displayName||user.email):'Mode Guest'}</b><small>${user?esc(user.email):'Data hanya di perangkat ini sampai kamu masuk dengan Google.'}</small><div class="row" style="margin-top:10px">${user?'<button onclick="sync()">Sync Sekarang</button>':'<button onclick="login()">Masuk dengan Google</button>'}</div></div>
+<div class="card"><div class="row"><div><b>Strategi Pagu Harian</b><small>${cfg.activeDays} hari aktif/minggu · Sabuk penyangga ${cfg.bufferPct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
 <div class="card"><div class="row"><b>Kategori</b><button onclick="editCat()">+ Tambah</button></div>${cats().map(c=>`<div class="row"><span>${esc(c.name)} ${c.arch?'<small>(arsip)</small>':''}</span><button class="ghost" onclick="editCat('${c.id}')">Edit</button></div>`).join('')}</div>
 <div class="card"><b>Backup & Ekspor</b><div class="acts"><button class="ghost" onclick="expJson()">Export JSON</button><button class="ghost" onclick="$('#imp').click()">Import JSON</button><button class="ghost" onclick="expCsv()">Export CSV</button></div></div>`}
 function render(){
@@ -254,7 +394,8 @@ function expCsv(){const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;retu
  L('tx').forEach(r=>o.push(['Pengeluaran',r.date,r.week,cn(r.cat)+(r.note?' - '+r.note:''),r.method,r.amt]));
  L('tf').forEach(r=>o.push(['Tukar',r.date,mon(r.date),r.from+'->'+r.to+' admin '+(r.fee||0),'',r.amt]));
  L('close').forEach(c=>{const a=alloc(c);o.push(['Tutup Buku','',c.week,'Skincare '+a[0]+' / Cadangan '+a[1],'Real C'+c.rc+' S'+c.rs,c.rc+c.rs])});
- dl('laporan-'+td()+'.csv',o.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+ dl('laporan-'+td()+'.csv',o.map(r=>r.map(q).join(',')).join('
+'),'text/csv')}
 init();
 </script>
 </body>
