@@ -73,10 +73,10 @@ nav{
   box-shadow:0 -6px 20px rgba(15,23,42,.05)
 }
 nav button{
-  flex:1;background:none;color:var(--m);border-radius:12px;font-size:.75rem;padding:7px 4px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:600;transition:.2s
+  flex:1;background:none;color:var(--m);border-radius:11px;font-size:.67rem;padding:6px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:600;transition:.2s;min-width:0
 }
-nav button svg{width:21px;height:21px;stroke-width:2;transition:.2s}
+nav button svg{width:19px;height:19px;stroke-width:2;transition:.2s}
 nav button:hover{color:var(--t);background:var(--c2)}
 nav button.on{color:var(--p);font-weight:700;background:var(--p-soft)}
 nav button.on svg{stroke:var(--p);transform:translateY(-1px) scale(1.06)}
@@ -88,11 +88,42 @@ nav button.on svg{stroke:var(--p);transform:translateY(-1px) scale(1.06)}
   .brand-title{font-size:1.28rem}
   nav{
     position:sticky;top:72px;bottom:auto;max-width:980px;margin:16px auto 6px;
-    border:1px solid var(--b);border-radius:18px;padding:6px;gap:6px;box-shadow:var(--sh)
+    border:1px solid var(--b);border-radius:18px;padding:6px;gap:5px;box-shadow:var(--sh)
   }
-  nav button{flex-direction:row;gap:9px;padding:11px 18px;font-size:.92rem;border-radius:13px}
-  nav button svg{width:20px;height:20px}
+  nav button{flex-direction:row;gap:7px;padding:10px 13px;font-size:.88rem;border-radius:13px}
+  nav button svg{width:19px;height:19px}
 }
+
+/* ===== SIMULATOR STRATEGI (LAB SIMULASI) ===== */
+.sim-layout{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+@media(min-width:820px){.sim-layout{grid-template-columns:1.12fr .88fr}}
+.sim-sticky{position:static}
+@media(min-width:820px){.sim-sticky{position:sticky;top:138px}}
+.sim-stack{height:14px;border-radius:99px;background:var(--b);overflow:hidden;display:flex;margin:10px 0 8px}
+.sim-stack i{display:block;height:100%;transition:width .3s ease}
+.sim-leg{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:.74rem;color:var(--m);margin-bottom:6px}
+.sim-leg span{display:inline-flex;align-items:center;gap:5px}
+.sim-leg b{display:inline;font-size:1em;color:var(--t);margin:0}
+.sim-row{
+  display:grid;grid-template-columns:1.3fr .85fr .9fr .6fr auto;gap:6px;align-items:center;
+  padding:8px;border-radius:12px;background:var(--c2);border:1px solid var(--b);margin:6px 0
+}
+.sim-row input,.sim-row select{margin:0;padding:7px 8px;font-size:.81rem;border-radius:9px}
+.sim-row-sub{grid-column:1/-1;display:flex;justify-content:space-between;font-size:.73rem;color:var(--m);padding:0 2px}
+@media(max-width:560px){
+  .sim-row{grid-template-columns:1fr 1fr auto;gap:6px}
+  .sim-row .sr-name{grid-column:1/3}
+  .sim-row .sr-del{grid-column:3/4;grid-row:1/2}
+}
+.sim-range{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sim-range input[type="range"]{padding:0;margin:0;flex:1;accent-color:var(--p);border:0;background:transparent}
+.sim-range span{min-width:46px;text-align:right;font-weight:700;font-size:.86rem;color:var(--p)}
+.sim-day-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px;margin-top:8px}
+.sim-day{background:var(--c2);border:1px solid var(--b);border-radius:11px;padding:7px 8px;font-size:.73rem}
+.sim-day strong{display:block;font-size:.82rem;margin-top:2px}
+.sim-day.neg-day{border-color:var(--r);background:var(--r-soft)}
+.sim-goal-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:var(--c2);border:1px solid var(--b);margin:5px 0;font-size:.79rem}
+.preset-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 main{max-width:980px;margin:auto;padding:14px}
 
 .tab-hero{
@@ -356,7 +387,8 @@ const ICONS={
   sliders:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>`,
   wallet:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
   users:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-  clock:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
+  clock:`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  sim:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 6.9 21h10.2a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M8.5 14h7"/></svg>`
 };
 
 // Deteksi In-App Browser (WA, IG, TikTok, FB, LINE) agar pengguna lain tidak bingung saat Login Google diblokir WebView
@@ -467,7 +499,7 @@ async function logout(){
   unsub&&unsub();unsub=null;
   Object.values(ch).forEach(c=>c&&c.destroy());ch={};
   try{localStorage.removeItem(oldKey);localStorage.removeItem('sg_ok');}catch(e){}
-  user=null;R={};tab='home';wk=mon(td());histFilter='all';histSearch='';histWallet='all';
+  user=null;R={};SIM=null;tab='home';wk=mon(td());histFilter='all';histSearch='';histWallet='all';
   if(db&&firebase.auth().currentUser){
     try{await firebase.auth().signOut()}catch(e){}
   }
@@ -1598,6 +1630,531 @@ function charts(){
   if($('#c4')){const sav=savingsBreakdown();if(sav.items.length)ch['c4']=new Chart($('#c4'),{type:'doughnut',data:{labels:sav.items.map(x=>x.label),datasets:[{data:sav.items.map(x=>x.val),backgroundColor:sav.items.map((_,i)=>SOFT_PAL[i%SOFT_PAL.length]),borderColor:borderCol,borderWidth:3,hoverOffset:6,borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',animation:{animateRotate:true,animateScale:true,duration:1350,easing:'easeOutCubic'},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+rp(ctx.parsed||0)}}}}});}
 }
 
+
+// ===== SIMULATOR STRATEGI KEUANGAN (LAB SIMULASI) =====
+let SIM = null;
+
+function defaultSimItems(activeDays){
+  const ad=Math.max(1,Number(activeDays)||5);
+  const userCats=cats().filter(c=>!c.arch && c.id!=='c_skin' && c.id!=='c_pay');
+  const defaultsMap={
+    c_makan:{mode:'daily',amt:25000,freq:ad},
+    c_bensin:{mode:'once',amt:35000,freq:1},
+    c_parkir:{mode:'daily',amt:4000,freq:ad},
+    c_jajan:{mode:'daily',amt:12000,freq:Math.min(3,ad)},
+    c_kuliah:{mode:'once',amt:15000,freq:1}
+  };
+  if(userCats.length){
+    return userCats.map(c=>{
+      const d=defaultsMap[c.id]||{mode:'once',amt:0,freq:1};
+      return {id:c.id,name:c.name,mode:d.mode,amt:d.amt,freq:d.freq};
+    });
+  }
+  return [
+    {id:'s_makan',name:'Makan Pokok',mode:'daily',amt:25000,freq:ad},
+    {id:'s_bensin',name:'Bensin',mode:'once',amt:35000,freq:1},
+    {id:'s_jajan',name:'Jajan/Kopi',mode:'daily',amt:12000,freq:Math.min(3,ad)}
+  ];
+}
+
+function initSim(force){
+  if(SIM && !force) return SIM;
+  const cfg=getBudgetCfg();
+  const curD=wkData(wk);
+  const initDana=curD.inc>0?curD.inc:300000;
+  const initBills=curD.resBills>0?curD.resBills:0;
+  SIM={
+    name:'Rencana Baru',
+    dana:initDana,
+    days:7,
+    activeDays:cfg.activeDays||5,
+    saveMode:cfg.saveMode==='off'?'pct':cfg.saveMode,
+    savePct:cfg.savePct||15,
+    saveFixed:cfg.saveFixed||50000,
+    bufferPct:cfg.bufferPct!==undefined?cfg.bufferPct:5,
+    bills:initBills,
+    shockExtra:0,
+    shockCutPct:0,
+    items:defaultSimItems(cfg.activeDays||5)
+  };
+  return SIM;
+}
+
+function simCalc(){
+  const s=initSim();
+  const days=Math.max(1,Math.min(60,Number(s.days)||7));
+  const activeDays=Math.max(1,Math.min(days,Number(s.activeDays)||5));
+  const rawDana=nn(s.dana);
+  const cutPct=Number(s.shockCutPct)||0;
+  const effDana=Math.max(0,Math.round(rawDana*(1+cutPct/100))); // cutPct can be -20 or +25
+  const upfrontSave=s.saveMode==='pct'
+    ? Math.round(effDana*(Math.max(0,Math.min(70,Number(s.savePct)||0))/100))
+    : (s.saveMode==='fixed'?Math.min(nn(s.saveFixed),effDana):0);
+  const [saveP2,saveP1]=splitSaving(upfrontSave);
+  const bills=nn(s.bills);
+  const afterSaveBills=effDana - upfrontSave - bills;
+  const opPos=Math.max(0,afterSaveBills);
+  const bufferPct=Math.max(0,Math.min(40,Number(s.bufferPct)||0));
+  const bufferAmt=Math.round(opPos*(bufferPct/100));
+  const safeOpTotal=Math.max(0,opPos - bufferAmt);
+  const safePerActiveDay=Math.round(safeOpTotal/activeDays);
+  const safePerCalDay=Math.round(safeOpTotal/days);
+
+  let itemsTotal=0, topItem={name:'-',sub:0};
+  const breakdown=(s.items||[]).map(it=>{
+    const freq=it.mode==='daily'?Math.max(1,Math.min(days,Number(it.freq)||1)):1;
+    const sub=it.mode==='daily'?nn(it.amt)*freq:nn(it.amt);
+    itemsTotal+=sub;
+    if(sub>topItem.sub) topItem={name:it.name,sub};
+    return {...it,freq,sub};
+  });
+  const shockExtra=nn(s.shockExtra);
+  const plannedTotal=itemsTotal + shockExtra;
+  const plannedPerDay=Math.round(plannedTotal/days);
+  const plannedPerActive=Math.round(plannedTotal/activeDays);
+
+  // Sisa akhir operasional (bisa positif=bonus tabungan, atau negatif=defisit)
+  const netEnd=afterSaveBills - plannedTotal;
+  const deficit=Math.max(0,-netEnd);
+  const bonusSave=Math.max(0,netEnd);
+  const totalPotentialSave=Math.max(0,upfrontSave + bonusSave);
+  const saveRateMin=effDana>0?Math.round((upfrontSave/effDana)*100):0;
+  const saveRateMax=effDana>0?Math.round((totalPotentialSave/effDana)*100):0;
+
+  // Runway: berapa hari dana operasional mampu bertahan dengan pola belanja ini
+  const dailyBurn=plannedTotal/days;
+  const runwayDays=dailyBurn>0?(opPos/dailyBurn):(opPos>0?days:0);
+
+  // Status: 'ok' (surplus >= buffer), 'warn' (surplus >= 0 tapi makan penyangga), 'bad' (defisit)
+  const status=netEnd<0?'bad':(netEnd<bufferAmt?'warn':'ok');
+
+  // Alur Harian Hari ke-1 .. Hari ke-N (maks tampil 14 hari agar ringkas)
+  const dailyFlow=[];
+  let runBal=afterSaveBills;
+  const onceSharePerDay=Math.round((breakdown.filter(x=>x.mode==='once').reduce((a,x)=>a+x.sub,0)+shockExtra)/days);
+  const showDays=Math.min(days,14);
+  for(let d=1;d<=showDays;d++){
+    let daySpend=onceSharePerDay;
+    breakdown.forEach(x=>{
+      if(x.mode==='daily' && d<=x.freq) daySpend+=nn(x.amt);
+    });
+    runBal-=daySpend;
+    dailyFlow.push({day:d,spend:daySpend,bal:runBal});
+  }
+
+  // Proyeksi Jangka Panjang (konversi ke basis per minggu = 7 hari)
+  const wkFactor=7/days;
+  const wkSaveMin=Math.round(upfrontSave*wkFactor);
+  const wkSaveMax=Math.round(totalPotentialSave*wkFactor);
+
+  return {
+    days,activeDays,rawDana,effDana,cutPct,upfrontSave,saveP1,saveP2,bills,
+    afterSaveBills,opPos,bufferPct,bufferAmt,safeOpTotal,safePerActiveDay,safePerCalDay,
+    breakdown,itemsTotal,shockExtra,plannedTotal,plannedPerDay,plannedPerActive,topItem,
+    netEnd,deficit,bonusSave,totalPotentialSave,saveRateMin,saveRateMax,runwayDays,status,
+    dailyFlow,wkSaveMin,wkSaveMax
+  };
+}
+
+function simApplyPreset(mode){
+  const s=initSim(), cfg=getBudgetCfg();
+  s.shockExtra=0; s.shockCutPct=0;
+  if(mode==='hemat'){
+    s.name='Mode Hemat / Survival'; s.saveMode='pct'; s.savePct=20; s.bufferPct=10; s.activeDays=Math.min(5,s.days);
+    s.items.forEach(it=>{
+      const nm=it.name.toLowerCase();
+      if(nm.includes('makan')) {it.mode='daily';it.amt=18000;it.freq=s.activeDays;}
+      else if(nm.includes('jajan')||nm.includes('kopi')) {it.mode='daily';it.amt=5000;it.freq=Math.min(2,s.activeDays);}
+      else if(nm.includes('bensin')) {it.mode='once';it.amt=25000;it.freq=1;}
+    });
+  }else if(mode==='seimbang'){
+    s.name='Mode Seimbang (Ideal)'; s.saveMode='pct'; s.savePct=15; s.bufferPct=5; s.activeDays=Math.min(5,s.days);
+    s.items=defaultSimItems(s.activeDays);
+  }else if(mode==='agresif'){
+    s.name='Mode Kebut Goal (25%)'; s.saveMode='pct'; s.savePct=25; s.bufferPct=10; s.activeDays=Math.min(5,s.days);
+    s.items.forEach(it=>{
+      const nm=it.name.toLowerCase();
+      if(nm.includes('makan')) {it.mode='daily';it.amt=20000;it.freq=s.activeDays;}
+      else if(nm.includes('jajan')||nm.includes('kopi')) {it.mode='daily';it.amt=8000;it.freq=Math.min(2,s.activeDays);}
+    });
+  }else if(mode==='app'){
+    s.name='Sesuai Setting Aplikasi';
+    s.saveMode=cfg.saveMode==='off'?'off':cfg.saveMode;
+    s.savePct=cfg.savePct; s.saveFixed=cfg.saveFixed;
+    s.activeDays=Math.min(cfg.activeDays,s.days); s.bufferPct=cfg.bufferPct;
+  }
+  render();
+}
+
+function simFillFromHistory(){
+  const s=initSim();
+  const allTx=L('tx').filter(t=>t.src!=='skin');
+  const allIn=L('in').filter(r=>(r.cash||0)+(r.saldo||0)>0);
+  if(!allTx.length && !allIn.length){
+    alert('Belum ada riwayat transaksi asli untuk dihitung rata-ratanya. Kamu bisa isi manual atau pakai preset dulu.');
+    return;
+  }
+  const wkSet=new Set(allTx.map(t=>t.week));
+  const numWks=Math.max(1,wkSet.size);
+  const inWks=new Set(allIn.map(r=>r.week));
+  if(inWks.size){
+    const totIn=allIn.reduce((a,r)=>a+(r.cash||0)+(r.saldo||0),0);
+    s.dana=Math.round((totIn/inWks.size)*(s.days/7));
+  }
+  // Hitung rata-rata per kategori per minggu, lalu konversi ke periode simulasi
+  const catSum={}, catDays={};
+  allTx.forEach(t=>{
+    catSum[t.cat]=(catSum[t.cat]||0)+t.amt;
+    if(!catDays[t.cat]) catDays[t.cat]=new Set();
+    catDays[t.cat].add(t.date);
+  });
+  const factor=s.days/7;
+  const newItems=[];
+  cats().filter(c=>!c.arch && c.id!=='c_skin' && c.id!=='c_pay').forEach(c=>{
+    const tot=catSum[c.id]||0;
+    const avgPeriod=Math.round((tot/numWks)*factor);
+    const avgFreq=catDays[c.id]?Math.max(1,Math.min(s.days,Math.round((catDays[c.id].size/numWks)*factor))):1;
+    if(avgPeriod>0 && avgFreq>=2){
+      newItems.push({id:c.id,name:c.name,mode:'daily',amt:Math.round(avgPeriod/avgFreq),freq:avgFreq});
+    }else{
+      newItems.push({id:c.id,name:c.name,mode:'once',amt:avgPeriod,freq:1});
+    }
+  });
+  if(newItems.length) s.items=newItems;
+  s.bills=wkData(wk).resBills||0;
+  s.name=`Berdasarkan Rata-rata ${numWks} Minggu Asli`;
+  render();
+}
+
+function simPullBills(){
+  const s=initSim();
+  const openBills=L('bill').filter(b=>!b.paid).reduce((a,b)=>a+b.amt,0);
+  if(!openBills){alert('Tidak ada tagihan Paylater/rutin yang belum dibayar saat ini.');return;}
+  s.bills=openBills;
+  render();
+}
+
+function simAddRow(){
+  const s=initSim();
+  s.items.push({id:'sc_'+Date.now().toString(36),name:'Pos Baru',mode:'once',amt:20000,freq:1});
+  render();
+}
+
+function simDelRow(idx){
+  const s=initSim();
+  s.items.splice(idx,1);
+  render();
+}
+
+function simSetField(field,val,reRender){
+  const s=initSim();
+  s[field]=val;
+  if(field==='days'){
+    const d=Math.max(1,Math.min(60,Number(val)||7));
+    s.days=d;
+    if(s.activeDays>d) s.activeDays=d;
+  }
+  if(reRender) render(); else simRefreshDOM();
+}
+
+function simSetItem(idx,field,val,reRender){
+  const s=initSim();
+  if(!s.items[idx]) return;
+  s.items[idx][field]=field==='name'||field==='mode'?val:nn(val);
+  if(reRender) render(); else simRefreshDOM();
+}
+
+function simSaveScenario(){
+  const s=initSim();
+  ask('Simpan Skenario Simulasi',[
+    {k:'name',l:'Nama Skenario (misal: Minggu Normal 300rb / Mode Hemat)',v:s.name||'Skenario 1'}
+  ],o=>{
+    if(!o.name.trim()){alert('Nama skenario wajib diisi.');return false;}
+    s.name=o.name.trim();
+    put({
+      type:'sim',
+      name:s.name,
+      data:JSON.parse(JSON.stringify(s))
+    });
+    alert(`Skenario "${s.name}" tersimpan dan ikut tersinkronisasi ke akunmu.`);
+  });
+}
+
+function simLoadScenario(id){
+  const r=R[id]; if(!r||!r.data)return;
+  SIM=JSON.parse(JSON.stringify(r.data));
+  SIM.name=r.name;
+  render();
+}
+
+function simApplyToApp(){
+  const s=initSim(), cur=getBudgetCfg();
+  const msg=`Terapkan pengaturan simulasi ini ke strategi SanguTracker aktif?\n\n• Mode Potong Awal: ${s.saveMode==='pct'?s.savePct+'%':(s.saveMode==='fixed'?rp(s.saveFixed)+'/mg':'Nonaktif')}\n• Target Hari Aktif: ${Math.min(7,s.activeDays)} hari/minggu\n• Sabuk Penyangga: ${s.bufferPct}%`;
+  if(!confirm(msg)) return;
+  put({
+    id:'cfg_budget',type:'cfg',
+    saveMode:s.saveMode,
+    savePct:Math.max(0,Math.min(50,Number(s.savePct)||15)),
+    saveFixed:nn(s.saveFixed),
+    activeDays:Math.max(1,Math.min(7,Number(s.activeDays)||5)),
+    bufferPct:Math.max(0,Math.min(30,Number(s.bufferPct)||5)),
+    pool1Name:cur.pool1Name,pool2Name:cur.pool2Name,pool2Pct:cur.pool2Pct
+  });
+  alert('Strategi simulasi berhasil diterapkan ke SanguTracker! Cek hasilnya di tab Ringkasan.');
+}
+
+function simResultsHTML(){
+  const c=simCalc(), cfg=getBudgetCfg();
+  const totBar=Math.max(1,c.effDana,c.upfrontSave+c.bills+c.plannedTotal);
+  const wSave=Math.round((c.upfrontSave/totBar)*100);
+  const wBills=Math.round((c.bills/totBar)*100);
+  const wPlan=Math.round((c.plannedTotal/totBar)*100);
+  const wBonus=Math.max(0,100-wSave-wBills-wPlan);
+
+  const badge=c.status==='bad'
+    ? `<span class="pill badge-r">Defisit ${rp(c.deficit)}</span>`
+    : (c.status==='warn'
+      ? `<span class="pill badge-w">Penyangga Terpakai</span>`
+      : `<span class="pill badge-g">Sehat & Surplus ✓</span>`);
+
+  // Diagnosis Ahli Keuangan Otomatis
+  let advice='';
+  if(c.effDana<=0){
+    advice='Masukkan nominal dana yang ingin disimulasikan di sisi kiri untuk melihat analisis strategi.';
+  }else if(c.status==='bad'){
+    const cutPerDay=Math.ceil(c.deficit/c.activeDays);
+    advice=`<b>Rencana melebihi dana sebesar ${rp(c.deficit)}!</b> Untuk menyehatkannya, kamu perlu mengurangi belanja sekitar <b>${rp(cutPerDay)}/hari aktif</b> (pos terbesar: <b>${esc(c.topItem.name)}</b> sebesar ${rp(c.topItem.sub)}), atau turunkan potongan tabungan awal sementara.`;
+  }else if(c.status==='warn'){
+    const eaten=c.bufferAmt - c.netEnd;
+    advice=`Rencana masih muat di dana operasional, tapi memakan <b>${rp(eaten)}</b> dari Sabuk Penyangga (${rp(c.bufferAmt)}). Masih aman selama tidak ada pengeluaran kejutan—coba uji dengan tombol <b>Stress Test</b> di bawah.`;
+  }else{
+    advice=`<b>Strategi ideal!</b> Selain tabungan wajib awal <b>${rp(c.upfrontSave)}</b> (${c.saveRateMin}%), kamu masih punya potensi bonus sisa <b>${rp(c.bonusSave)}</b> — total potensi menabung <b>${rp(c.totalPotentialSave)} (${c.saveRateMax}%)</b> selama ${c.days} hari.`;
+  }
+
+  // Runway text
+  const runwayTxt=c.plannedTotal<=0
+    ? 'Isi rencana belanja untuk menghitung daya tahan dana.'
+    : (c.runwayDays>=c.days
+      ? `<b class="pos" style="display:inline">${c.runwayDays.toFixed(1).replace(/\.0$/,'')} hari</b> — cukup melewati target ${c.days} hari (+${(c.runwayDays-c.days).toFixed(1).replace(/\.0$/,'')} hari cadangan).`
+      : `<b class="neg" style="display:inline">${c.runwayDays.toFixed(1).replace(/\.0$/,'')} hari</b> — dana operasional habis lebih cepat ${((c.days-c.runwayDays)).toFixed(1).replace(/\.0$/,'')} hari sebelum periode selesai!`);
+
+  // Proyeksi Goals Nyata User
+  const openGoals=L('goal').filter(g=>g.target>saved(g.id));
+  const goalsHtml=openGoals.length && c.wkSaveMin>0
+    ? openGoals.map(g=>{
+        const rem=g.target - saved(g.id);
+        const wMin=Math.ceil(rem/Math.max(1,c.wkSaveMax));
+        const wMax=Math.ceil(rem/Math.max(1,c.wkSaveMin));
+        const eta=wMin===wMax?`~${wMin} minggu`:`${wMin}–${wMax} minggu`;
+        return `<div class="sim-goal-row"><span><b>${esc(g.name)}</b> <small>(kurang ${rpShort(rem)})</small></span><span class="pill badge-p">${eta}</span></div>`;
+      }).join('')
+    : `<small style="display:block;margin-top:4px">${openGoals.length?'Naikkan porsi tabungan > Rp0 untuk melihat estimasi waktu capai Goal.':'Buat Goal di tab Tabungan untuk melihat simulasi kapan targetmu tercapai.'}</small>`;
+
+  return `
+    <div class="card orn-glow" style="--card-glow:${c.status==='bad'?'rgba(244,63,94,.22)':'rgba(52,211,153,.22)'}">
+      <div class="row" style="margin-top:0">
+        <div>
+          <small>Hasil Analisis Strategi (${c.days} Hari)</small>
+          <b class="${c.netEnd>=0?'pos':'neg'}" style="font-size:1.38em">${c.netEnd>=0?'Surplus +'+rp(c.netEnd):'Defisit -'+rp(c.deficit)}</b>
+        </div>
+        ${badge}
+      </div>
+
+      <div class="sim-stack" title="Proporsi Alokasi Dana">
+        <i style="width:${wSave}%;background:#5eead4"></i>
+        <i style="width:${wBills}%;background:#fcd34d"></i>
+        <i style="width:${wPlan}%;background:${c.status==='bad'?'#fb7185':'#818cf8'}"></i>
+        <i style="width:${wBonus}%;background:#86efac"></i>
+      </div>
+      <div class="sim-leg">
+        <span><i class="leg-dot" style="background:#5eead4"></i>Tabung Awal <b>${rpShort(c.upfrontSave)}</b></span>
+        ${c.bills>0?`<span><i class="leg-dot" style="background:#fcd34d"></i>Tagihan <b>${rpShort(c.bills)}</b></span>`:''}
+        <span><i class="leg-dot" style="background:${c.status==='bad'?'#fb7185':'#818cf8'}"></i>Belanja <b>${rpShort(c.plannedTotal)}</b></span>
+        ${c.bonusSave>0?`<span><i class="leg-dot" style="background:#86efac"></i>Sisa Bonus <b>${rpShort(c.bonusSave)}</b></span>`:''}
+      </div>
+
+      <div class="grid2" style="gap:8px;margin-top:8px">
+        <div class="mini-box"><small>Pagu Aman / Hari Aktif</small><strong class="pos">${rp(c.safePerActiveDay)}</strong><small>${c.activeDays} hari aktif</small></div>
+        <div class="mini-box"><small>Rata-rata Belanja / Hari</small><strong class="${c.plannedPerActive>c.safePerActiveDay?'neg':''}">${rp(c.plannedPerDay)}</strong><small>${rp(c.plannedPerActive)}/hari aktif</small></div>
+        <div class="mini-box"><small>Tabungan Wajib Awal</small><strong class="pos">${rp(c.upfrontSave)}</strong><small>${esc(cfg.pool1Name)} ${rpShort(c.saveP1)}${cfg.pool2Pct>0?' · '+esc(cfg.pool2Name)+' '+rpShort(c.saveP2):''}</small></div>
+        <div class="mini-box"><small>Potensi Total Tertabung</small><strong style="color:var(--p)">${rp(c.totalPotentialSave)}</strong><small>${c.saveRateMax}% dari dana</small></div>
+      </div>
+
+      <div class="hint" style="margin-top:10px">
+        <div style="margin-bottom:5px">⏱️ <b>Daya Tahan Dana (Runway):</b> ${runwayTxt}</div>
+        <div>💡 ${advice}</div>
+      </div>
+
+      <div class="row" style="margin-top:12px;flex-wrap:wrap">
+        <button style="flex:1" onclick="simApplyToApp()">Terapkan ke Aplikasi</button>
+        <button class="ghost" onclick="simSaveScenario()">Simpan Skenario</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-top:0"><b style="font-size:1em">Simulasi Alur Harian (Hari 1 – ${Math.min(c.days,14)})</b><small>${c.days>14?'14 hari pertama':c.days+' hari'}</small></div>
+      <small>Perkiraan pengeluaran & sisa dana operasional dari hari ke hari (belanja sekali dibagi rata, belanja harian sesuai jumlah hari aktifnya).</small>
+      <div class="sim-day-grid">
+        ${c.dailyFlow.map(d=>`<div class="sim-day ${d.bal<0?'neg-day':''}">
+          <small>Hari ${d.day}</small>
+          <strong>-${rpShort(d.spend)}</strong>
+          <small class="${d.bal>=0?'pos':'neg'}">Sisa ${rpShort(d.bal)}</small>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card orn-glow" style="--card-glow:rgba(129,140,248,.16)">
+      <b style="font-size:1em">Proyeksi Jangka Panjang & Estimasi Goals</b>
+      <div class="grid2" style="gap:8px;margin:8px 0">
+        <div class="mini-box"><small>Proyeksi 1 Bulan (4 Mg)</small><strong class="pos">${rpShort(c.wkSaveMin*4)} – ${rpShort(c.wkSaveMax*4)}</strong></div>
+        <div class="mini-box"><small>Proyeksi 1 Semester (16 Mg)</small><strong style="color:var(--p)">${rpShort(c.wkSaveMin*16)} – ${rpShort(c.wkSaveMax*16)}</strong></div>
+      </div>
+      <small style="font-weight:700;color:var(--t);display:block;margin-top:8px">Dampak ke Goals Aktifmu:</small>
+      ${goalsHtml}
+    </div>
+  `;
+}
+
+function simRefreshDOM(){
+  const s=initSim(), c=simCalc();
+  const out=$('#sim-results');
+  if(out) out.innerHTML=simResultsHTML();
+  // Update individual row subtotals & slider badges cleanly without rebuilding inputs
+  const spLbl=$('#sim_sp_lbl'), bpLbl=$('#sim_bp_lbl');
+  if(spLbl) spLbl.textContent=s.savePct+'%';
+  if(bpLbl) bpLbl.textContent=s.bufferPct+'%';
+  c.breakdown.forEach((it,idx)=>{
+    const el=$('#sr_sub_'+idx);
+    if(el) el.textContent=`Total ${c.days} hari: ${rp(it.sub)}`+(c.plannedTotal>0?` (${Math.round((it.sub/c.plannedTotal)*100)}%)`:'');
+  });
+}
+
+function simTab(){
+  const s=initSim(), c=simCalc();
+  const savedSims=L('sim').sort((a,b)=>b.updatedAt-a.updatedAt);
+  const hero=heroBanner(
+    'Lab Simulasi & What-If',
+    'Uji Strategi Keuangan Sebelum Uang Dibelanjakan',
+    'Coba berbagai nominal sangu, durasi hari fleksibel (5–30 hari), pembagian belanja per kategori, hingga uji kejutan tanpa mengubah catatan aslimu.',
+    ICONS.sim,'rgba(129,140,248,.24)','rgba(94,234,212,.22)'
+  );
+
+  const savedChips=savedSims.length
+    ? `<div class="card" style="padding:12px 14px;margin:0 0 12px">
+        <div class="row" style="margin:0 0 6px"><small style="font-weight:700;color:var(--t)">Skenario Tersimpan (${savedSims.length})</small><small>Klik untuk memuat</small></div>
+        <div class="preset-row" style="margin:0">
+          ${savedSims.map(x=>`<span class="pill" style="background:var(--c2);padding:4px 8px;gap:6px"><a href="javascript:void(0)" onclick="simLoadScenario('${x.id}')" style="text-decoration:none;color:var(--t);font-weight:600">${esc(x.name)}</a><a href="javascript:void(0)" onclick="del('${x.id}')" style="text-decoration:none;color:var(--m);font-weight:700">✕</a></span>`).join('')}
+        </div>
+      </div>`
+    : '';
+
+  return hero + savedChips + `
+  <div class="sim-layout">
+    <div>
+      <div class="card" style="margin-top:0">
+        <div class="row" style="margin-top:0">
+          <b style="font-size:1.02em">1. Dana, Durasi & Preset Cepat</b>
+          <button class="ghost" style="padding:5px 10px;font-size:.76rem" onclick="simFillFromHistory()">Isi dari Riwayat Asli</button>
+        </div>
+        <div class="preset-row">
+          <button class="fpill" onclick="simApplyPreset('hemat')">Mode Hemat</button>
+          <button class="fpill" onclick="simApplyPreset('seimbang')">Mode Seimbang</button>
+          <button class="fpill" onclick="simApplyPreset('agresif')">Kebut Goal 25%</button>
+          <button class="fpill" onclick="simApplyPreset('app')">Setting Aplikasi</button>
+        </div>
+        <div class="grid2" style="gap:10px">
+          <label style="margin:4px 0">Total Dana Disimulasikan (Rp)
+            <input type="number" inputmode="numeric" min="0" value="${s.dana}" oninput="simSetField('dana',nn(this.value),false)">
+          </label>
+          <label style="margin:4px 0">Target Bertahan (Hari)
+            <input type="number" inputmode="numeric" min="1" max="60" value="${s.days}" oninput="simSetField('days',Math.max(1,Math.min(60,Number(this.value)||1)),false)">
+          </label>
+        </div>
+        <div class="preset-row" style="margin-top:4px">
+          <small style="align-self:center">Cepat:</small>
+          <button class="fpill" onclick="simSetField('dana',150000,true)">150rb</button>
+          <button class="fpill" onclick="simSetField('dana',250000,true)">250rb</button>
+          <button class="fpill" onclick="simSetField('dana',300000,true)">300rb</button>
+          <button class="fpill" onclick="simSetField('dana',500000,true)">500rb</button>
+          <button class="fpill" onclick="simSetField('days',5,true)">5 hr</button>
+          <button class="fpill" onclick="simSetField('days',7,true)">7 hr</button>
+          <button class="fpill" onclick="simSetField('days',10,true)">10 hr</button>
+          <button class="fpill" onclick="simSetField('days',14,true)">14 hr</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <b style="font-size:1.02em;margin-bottom:4px">2. Alokasi Awal (Tabungan, Tagihan & Penyangga)</b>
+        <div class="grid2" style="gap:10px">
+          <label style="margin:4px 0">Mode Potong Tabungan Awal
+            <select onchange="simSetField('saveMode',this.value,true)">
+              <option value="pct"${s.saveMode==='pct'?' selected':''}>Persentase (%)</option>
+              <option value="fixed"${s.saveMode==='fixed'?' selected':''}>Nominal Pasti (Rp)</option>
+              <option value="off"${s.saveMode==='off'?' selected':''}>Tanpa Potong Awal</option>
+            </select>
+          </label>
+          <label style="margin:4px 0">Hari Aktif Belanja (dari ${s.days} hari)
+            <input type="number" inputmode="numeric" min="1" max="${s.days}" value="${s.activeDays}" oninput="simSetField('activeDays',Math.max(1,Math.min(${s.days},Number(this.value)||1)),false)">
+          </label>
+        </div>
+        ${s.saveMode==='pct'?`<label>Persentase Tabungan Awal
+          <div class="sim-range"><input type="range" min="0" max="50" step="5" value="${s.savePct}" oninput="simSetField('savePct',Number(this.value),false)"><span id="sim_sp_lbl">${s.savePct}%</span></div>
+        </label>`:''}
+        ${s.saveMode==='fixed'?`<label>Nominal Tabungan Awal (Rp)
+          <input type="number" inputmode="numeric" min="0" value="${s.saveFixed}" oninput="simSetField('saveFixed',nn(this.value),false)">
+        </label>`:''}
+        <label>Sabuk Penyangga Anti-Jomplang (%)
+          <div class="sim-range"><input type="range" min="0" max="25" step="5" value="${s.bufferPct}" oninput="simSetField('bufferPct',Number(this.value),false)"><span id="sim_bp_lbl">${s.bufferPct}%</span></div>
+        </label>
+        <div class="row" style="align-items:flex-end;margin-top:4px">
+          <label style="flex:1;margin:0">Tagihan / Paylater Wajib Periode Ini (Rp)
+            <input type="number" inputmode="numeric" min="0" value="${s.bills}" oninput="simSetField('bills',nn(this.value),false)">
+          </label>
+          <button class="ghost" style="padding:10px 11px;font-size:.78rem;white-space:nowrap" onclick="simPullBills()">Tarik Tagihan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-top:0">
+          <div>
+            <b style="font-size:1.02em">3. Rencana Belanja Harian & Kategori</b>
+            <small>Atur pengeluaran per hari (× berapa hari) atau sekali dalam periode</small>
+          </div>
+          <button style="padding:6px 11px;font-size:.78rem" onclick="simAddRow()">+ Pos</button>
+        </div>
+        ${c.breakdown.map((it,idx)=>`<div class="sim-row">
+          <input class="sr-name" type="text" value="${esc(it.name)}" placeholder="Nama pos" oninput="simSetItem(${idx},'name',this.value,false)">
+          <select onchange="simSetItem(${idx},'mode',this.value,true)">
+            <option value="daily"${it.mode==='daily'?' selected':''}>Per Hari</option>
+            <option value="once"${it.mode==='once'?' selected':''}>Sekali</option>
+          </select>
+          <input type="number" inputmode="numeric" min="0" value="${it.amt}" placeholder="Rp" oninput="simSetItem(${idx},'amt',this.value,false)">
+          ${it.mode==='daily'?`<input type="number" inputmode="numeric" min="1" max="${s.days}" value="${it.freq}" title="Berapa hari" oninput="simSetItem(${idx},'freq',Math.max(1,Math.min(${s.days},Number(this.value)||1)),false)">`:`<small style="text-align:center">1×</small>`}
+          <button class="icon-btn sr-del" onclick="simDelRow(${idx})">✕</button>
+          <div class="sim-row-sub"><span>${it.mode==='daily'?`${rp(it.amt)} × ${it.freq} hari`:'Total 1 periode'}</span><strong id="sr_sub_${idx}">Total ${c.days} hari: ${rp(it.sub)}${c.plannedTotal>0?` (${Math.round((it.sub/c.plannedTotal)*100)}%)`:''}</strong></div>
+        </div>`).join('')}
+      </div>
+
+      <div class="card">
+        <b style="font-size:1.02em">4. Stress Test ("Bagaimana Jika...")</b>
+        <small>Uji ketahanan rencanamu jika ada kejadian tak terduga</small>
+        <div class="preset-row" style="margin-top:8px">
+          <button class="fpill ${s.shockExtra===0&&s.shockCutPct===0?'on':''}" onclick="SIM.shockExtra=0;SIM.shockCutPct=0;render()">Kondisi Normal</button>
+          <button class="fpill ${s.shockExtra===30000?'on-out':''}" onclick="SIM.shockExtra=30000;render()">Kejutan +30rb</button>
+          <button class="fpill ${s.shockExtra===50000?'on-out':''}" onclick="SIM.shockExtra=50000;render()">Kejutan +50rb</button>
+          <button class="fpill ${s.shockCutPct===-20?'on-ln':''}" onclick="SIM.shockCutPct=-20;render()">Sangu Turun -20%</button>
+          <button class="fpill ${s.shockCutPct===25?'on-in':''}" onclick="SIM.shockCutPct=25;render()">Sangu Naik +25%</button>
+        </div>
+        ${(s.shockExtra>0||s.shockCutPct!==0)?`<div class="hint" style="margin-top:6px">Stress test aktif: ${s.shockCutPct!==0?`Dana disesuaikan <b>${s.shockCutPct>0?'+':''}${s.shockCutPct}%</b> (jadi ${rp(c.effDana)})`:''}${s.shockCutPct!==0&&s.shockExtra>0?' + ':''}${s.shockExtra>0?`Biaya tak terduga <b>+${rp(s.shockExtra)}</b>`:''}.</div>`:''}
+      </div>
+    </div>
+
+    <div id="sim-results" class="sim-sticky">
+      ${simResultsHTML()}
+    </div>
+  </div>`;
+}
+
 function more(){
   const cfg=getBudgetCfg();
   const cutDesc=cfg.saveMode==='pct'?`Potong awal ${cfg.savePct}%`:(cfg.saveMode==='fixed'?`Potong awal ${rp(cfg.saveFixed)}/minggu`:'Potong awal nonaktif');
@@ -1611,8 +2168,8 @@ function more(){
 
 function render(){
   $('#acct').innerHTML=user?`<img class="av" src="${esc(user.photoURL||'')}" alt=""> <button class="ghost" style="padding:7px 11px;font-size:.82rem" onclick="logout()">Keluar</button>`:`<button style="padding:8px 13px;font-size:.84rem" onclick="login()">Masuk Google</button>`;
-  $('#nav').innerHTML=[['home','Ringkasan'],['mx','Matrix'],['gl','Tabungan'],['ch','Grafik'],['mr','Lainnya']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${ICONS[t[0]]}<span>${t[1]}</span></button>`).join('');
-  $('#app').innerHTML={home,mx:matrix,gl:goalsTab,ch:chartsTab,mr:more}[tab]();
+  $('#nav').innerHTML=[['home','Ringkasan'],['mx','Matrix'],['gl','Tabungan'],['ch','Grafik'],['sim','Simulasi'],['mr','Lainnya']].map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${ICONS[t[0]]}<span>${t[1]}</span></button>`).join('');
+  $('#app').innerHTML={home,mx:matrix,gl:goalsTab,ch:chartsTab,sim:simTab,mr:more}[tab]();
   if(tab==='ch')requestAnimationFrame(()=>charts());
 }
 
