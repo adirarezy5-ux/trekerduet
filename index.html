@@ -202,10 +202,12 @@ small,.m{color:var(--m)}
   border-left:4px solid var(--b);transition:.18s
 }
 .hist-item:hover{box-shadow:var(--sh-hover)}
-.hist-in{border-left-color:#34d399;background:linear-gradient(90deg,rgba(52,211,153,.06),var(--c) 35%)}
-.hist-out{border-left-color:#fda4af;background:linear-gradient(90deg,rgba(253,164,175,.07),var(--c) 35%)}
-.hist-tf{border-left-color:#818cf8;background:linear-gradient(90deg,rgba(129,140,248,.06),var(--c) 35%)}
-.hist-ln{border-left-color:#fcd34d;background:linear-gradient(90deg,rgba(252,211,77,.07),var(--c) 35%)}
+.hist-in{border-left-color:#34d399;background-color:var(--c);background-image:linear-gradient(90deg,rgba(52,211,153,.09),transparent 38%)}
+.hist-out{border-left-color:#fda4af;background-color:var(--c);background-image:linear-gradient(90deg,rgba(253,164,175,.1),transparent 38%)}
+.hist-tf{border-left-color:#818cf8;background-color:var(--c);background-image:linear-gradient(90deg,rgba(129,140,248,.09),transparent 38%)}
+.hist-ln{border-left-color:#fcd34d;background-color:var(--c);background-image:linear-gradient(90deg,rgba(252,211,77,.1),transparent 38%)}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type="number"]{-moz-appearance:textfield;appearance:textfield}
 .hist-actions{display:flex;gap:5px;flex-shrink:0}
 .icon-btn{
   background:var(--c2);color:var(--m);border:1px solid var(--b);border-radius:9px;
@@ -346,8 +348,10 @@ canvas{max-width:100%}
 .hist-bg{
   position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;
   padding:0 18px;font-size:.78rem;font-weight:700;pointer-events:none;border-radius:15px;
+  opacity:0;visibility:hidden;transition:opacity .12s ease;
   background:linear-gradient(90deg,rgba(99,102,241,.18) 0%,var(--c2) 50%,rgba(244,63,94,.2) 100%)
 }
+.hist-wrap.swiping .hist-bg{opacity:1;visibility:visible}
 .hist-wrap .hist-item{margin:0;position:relative;z-index:1;touch-action:pan-y;transition:transform .16s ease}
 
 /* Onboarding 3-Step Card */
@@ -642,6 +646,13 @@ const seed=()=>{
 const envs=()=>L('env'), activeEnvs=()=>envs().filter(e=>!e.arch&&e.active), envName=id=>(envs().find(e=>e.id===id)||{name:'Pos Alokasi'}).name;
 const gateCheck=()=>{$('#gate').hidden=!!(user||localStorage.getItem('sg_ok'))};
 
+// Cegah scroll wheel / touchpad mengubah angka pada input number secara tidak sengaja
+document.addEventListener('wheel',e=>{
+  const a=document.activeElement;
+  if(a&&a.tagName==='INPUT'&&a.type==='number'){a.blur();e.preventDefault();}
+  else if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='number'){e.target.blur();e.preventDefault();}
+},{passive:false});
+
 function init(){
   checkPinLock();
   if(isInAppBrowser){$('#wv_warn').hidden=false;$('#gate_wv').hidden=false;}
@@ -690,8 +701,122 @@ function getBudgetCfg(){
   };
 }
 
+// Sinkronkan ulang Tabungan Wajib & Pos Pasti pada minggu berjalan (jika belum Tutup Buku) agar semua angka 100% selaras
+function syncWeekWithStrategy(targetW, askForConfirmed){
+  const w=targetW||wk;
+  if(cl(w)) return; // Jangan ubah minggu yang sudah ditutup bukunya
+  const cfg=getBudgetCfg();
+  const inRecs=L('in').filter(r=>r.week===w && ((r.cash||0)+(r.saldo||0))>0).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.updatedAt||0)-(b.updatedAt||0));
+  if(!inRecs.length) return;
+
+  const pendRecs=inRecs.filter(r=>!isSaveConf(r));
+  const confRecs=inRecs.filter(r=>isSaveConf(r));
+  let includeConf=false;
+
+  if(askForConfirmed && confRecs.length){
+    const oldConfTot=confRecs.reduce((a,r)=>a+(r.saveCash||0)+(r.saveSaldo||0),0);
+    const grossConf=confRecs.reduce((a,r)=>a+(r.cash||0)+(r.saldo||0),0);
+    const estNew=cfg.saveMode==='pct'?Math.round(grossConf*(cfg.savePct/100)):(cfg.saveMode==='fixed'?Math.min(cfg.saveFixed,Math.round(grossConf*0.5)):0);
+    if(estNew!==oldConfTot){
+      includeConf=confirm(`Minggu ini sudah ada Tabungan Wajib yang terkonfirmasi (${rpRaw(oldConfTot)}). Sesuaikan juga nominalnya ke strategi baru (${rpRaw(estNew)}) agar Sisa Bebas, Pagu Harian & Tabungan langsung selaras?`);
+    }
+  }
+
+  const batch=[];
+  let accFixed=0;
+  // Hitung upfront yg tetap dipertahankan dari record terkonfirmasi jika tidak ikut diubah
+  if(!includeConf){
+    confRecs.forEach(r=>{accFixed+=(r.saveCash||0)+(r.saveSaldo||0)});
+  }
+
+  const targetRecs=includeConf?inRecs:pendRecs;
+  targetRecs.forEach((r,idx)=>{
+    const c=r.cash||0, s=r.saldo||0, gross=c+s;
+    let newCut=0;
+    if(cfg.saveMode==='pct') newCut=Math.round(gross*(cfg.savePct/100));
+    else if(cfg.saveMode==='fixed'){
+      const rem=Math.max(0,cfg.saveFixed-accFixed);
+      newCut=Math.min(rem,Math.round(gross*0.5));
+      accFixed+=newCut;
+    }else{
+      newCut=0;
+    }
+    const pref=(r.saveCash||0)>0&&(r.saveSaldo||0)===0&&s>0?'cash':'auto';
+    const [sc,ss]=distributeCut(newCut,c,s,pref);
+    const nextConf=newCut===0?true:isSaveConf(r);
+    if(sc!==(r.saveCash||0) || ss!==(r.saveSaldo||0) || nextConf!==isSaveConf(r)){
+      const upd={...r,saveCash:sc,saveSaldo:ss,saveConfirmed:nextConf,saveWalletId:nextConf&&r.saveWalletId?r.saveWalletId:'',updatedAt:Date.now()+idx};
+      R[upd.id]=upd; batch.push(upd);
+    }
+  });
+
+  // Jika ada record "Kunci Tabungan Awal" manual (cash=0, saldo=0) yg masih pending dan strategi diubah ke 'off', hapus otomatis
+  if(cfg.saveMode==='off'){
+    L('in').filter(r=>r.week===w && !isSaveConf(r) && (r.cash||0)===0 && (r.saldo||0)===0).forEach((r,i)=>{
+      const upd={...r,del:true,updatedAt:Date.now()+50+i};
+      R[upd.id]=upd; batch.push(upd);
+    });
+  }
+
+  if(batch.length){save();commitBatch(batch);}
+}
+
+// Sinkronkan perubahan aturan Pos Pasti Kepake (editEnv) ke minggu berjalan yang masih terbuka
+function syncWeekEnvs(targetW, changedEnv){
+  const w=targetW||wk;
+  if(cl(w)) return;
+  const inRecs=L('in').filter(r=>r.week===w && ((r.cash||0)+(r.saldo||0))>0).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.updatedAt||0)-(b.updatedAt||0));
+  if(!inRecs.length) return;
+  const batch=[];
+  inRecs.forEach((r,idx)=>{
+    const gross=(r.cash||0)+(r.saldo||0);
+    const opTotal=Math.max(0, gross - ((r.saveCash||0)+(r.saveSaldo||0)));
+    const curAllocs=Array.isArray(r.allocs)?r.allocs.map(a=>({...a})):[];
+    const posIdx=curAllocs.findIndex(a=>a.envId===changedEnv.id);
+    const isOff=changedEnv.arch || !changedEnv.active || changedEnv.del;
+    if(isOff){
+      if(posIdx!==-1){
+        curAllocs.splice(posIdx,1);
+        const upd={...r,allocs:curAllocs,updatedAt:Date.now()+idx};
+        R[upd.id]=upd; batch.push(upd);
+      }
+    }else{
+      const newAmt=changedEnv.mode==='pct'
+        ? Math.round(gross*(changedEnv.val/100))
+        : (idx===0?Math.min(changedEnv.val,opTotal):0);
+      if(posIdx!==-1){
+        if(newAmt>0){curAllocs[posIdx]={envId:changedEnv.id,name:changedEnv.name,amt:newAmt};}
+        else{curAllocs.splice(posIdx,1);}
+      }else if(newAmt>0){
+        curAllocs.push({envId:changedEnv.id,name:changedEnv.name,amt:newAmt});
+      }
+      const upd={...r,allocs:curAllocs,updatedAt:Date.now()+idx};
+      R[upd.id]=upd; batch.push(upd);
+    }
+  });
+  if(batch.length){save();commitBatch(batch);}
+}
+
+// Sinkronkan konfigurasi Simulator (jika sedang terbuka di memori) agar ikut selaras dengan Strategi Aplikasi
+function syncSimWithCfg(){
+  if(!SIM) return;
+  const cfg=getBudgetCfg();
+  SIM.saveMode=cfg.saveMode;
+  SIM.savePct=cfg.savePct;
+  SIM.saveFixed=cfg.saveFixed;
+  SIM.activeDays=Math.min(SIM.days||7, cfg.activeDays);
+  SIM.bufferPct=cfg.bufferPct;
+}
+
 function cfgBudget(){
   const cur=getBudgetCfg();
+  const pctOpts=[5,10,15,20,25,30,35,40,45,50];
+  const pctLabels={5:'5% — Sangat Ringan',10:'10% — Ringan (santai & fleksibel)',15:'15% — Seimbang (ideal untuk rutin)',20:'20% — Progresif',25:'25% — Agresif (kebut goal)',30:'30% — Ekstra Ketat',35:'35% — Super Ketat',40:'40% — Maksimal',45:'45% — Ekstrem',50:'50% — Separuh Sangu'};
+  const bufOpts=[0,5,10,15,20,25];
+  const bufLabels={0:'0% — Bagi penuh modal operasional',5:'5% — Disarankan (penyangga tipis setelah potong awal)',10:'10% — Ekstra aman (serap kejutan bensin/tugas)',15:'15% — Ketat (maksimalkan bonus sisa)',20:'20% — Sangat Aman',25:'25% — Maksimal'};
+  const dayOpts=[1,2,3,4,5,6,7];
+  const dayLabels={5:'5 Hari Aktif (Senin – Jumat, akhir pekan hemat)',6:'6 Hari Aktif (Senin – Sabtu)',7:'7 Hari Penuh (Senin – Minggu)'};
+
   const d=$('#dlg');
   d.innerHTML=`<form method="dialog">
     <h3 style="margin-top:0">Strategi Auto-Tabung & Pos Tabungan</h3>
@@ -705,11 +830,7 @@ function cfgBudget(){
     <div id="cb_pct_w">
       <label>Persentase Potongan Tabungan Awal
         <select name="savePct">
-          <option value="10"${cur.savePct===10?' selected':''}>10% — Ringan (santai & fleksibel)</option>
-          <option value="15"${cur.savePct===15?' selected':''}>15% — Seimbang (ideal untuk rutin)</option>
-          <option value="20"${cur.savePct===20?' selected':''}>20% — Progresif</option>
-          <option value="25"${cur.savePct===25?' selected':''}>25% — Agresif (kebut goal)</option>
-          <option value="30"${cur.savePct===30?' selected':''}>30% — Ekstra Ketat</option>
+          ${pctOpts.map(p=>`<option value="${p}"${cur.savePct===p?' selected':''}>${pctLabels[p]||p+'%'}</option>`).join('')}
         </select>
       </label>
     </div>
@@ -721,17 +842,12 @@ function cfgBudget(){
     </div>
     <label>Target Hari Aktif Pembagian Pagu
       <select name="activeDays">
-        <option value="5"${cur.activeDays===5?' selected':''}>5 Hari Aktif (Senin – Jumat, akhir pekan hemat)</option>
-        <option value="6"${cur.activeDays===6?' selected':''}>6 Hari Aktif (Senin – Sabtu)</option>
-        <option value="7"${cur.activeDays===7?' selected':''}>7 Hari Penuh (Senin – Minggu)</option>
+        ${dayOpts.map(n=>`<option value="${n}"${cur.activeDays===n?' selected':''}>${dayLabels[n]||n+' Hari Aktif / Minggu'}</option>`).join('')}
       </select>
     </label>
     <label>Sabuk Penyangga Operasional (Anti-Jomplang)
       <select name="bufferPct">
-        <option value="0"${cur.bufferPct===0?' selected':''}>0% — Bagi penuh modal operasional</option>
-        <option value="5"${cur.bufferPct===5?' selected':''}>5% — Disarankan (penyangga tipis setelah potong awal)</option>
-        <option value="10"${cur.bufferPct===10?' selected':''}>10% — Ekstra aman (serap kejutan bensin/tugas)</option>
-        <option value="15"${cur.bufferPct===15?' selected':''}>15% — Ketat (maksimalkan bonus sisa akhir minggu)</option>
+        ${bufOpts.map(b=>`<option value="${b}"${cur.bufferPct===b?' selected':''}>${bufLabels[b]||b+'%'}</option>`).join('')}
       </select>
     </label>
     <hr style="border:0;border-top:1px dashed var(--b);margin:12px 0">
@@ -760,7 +876,7 @@ function cfgBudget(){
         <option value="100000"${cur.roundStep===100000?' selected':''}>Kelipatan Rp100.000 (ATM pecahan 100rb)</option>
       </select>
     </label>
-    <div class="row" style="margin-top:14px"><button type="button" class="ghost" onclick="$('#dlg').close()">Batal</button><button type="submit" value="ok">Simpan Strategi</button></div>
+    <div class="row" style="margin-top:14px"><button type="button" class="ghost" onclick="$('#dlg').close()">Batal</button><button type="submit" value="ok">Simpan & Sinkronkan</button></div>
   </form>`;
   const syncVis=()=>{
     const m=$('#cb_mode').value;
@@ -771,15 +887,23 @@ function cfgBudget(){
   d.querySelector('form').onsubmit=e=>{
     if(!e.submitter||e.submitter.value==='ok'){
       const o=Object.fromEntries(new FormData(e.target));
-      put({
+      const newCfg={
         id:'cfg_budget',type:'cfg',
-        saveMode:o.saveMode||'pct',savePct:Number(o.savePct)||15,saveFixed:nn(o.saveFixed),
-        activeDays:Number(o.activeDays)||5,bufferPct:Number(o.bufferPct)||0,
+        saveMode:o.saveMode||'pct',
+        savePct:Number(o.savePct)!==undefined&&!isNaN(Number(o.savePct))?Number(o.savePct):15,
+        saveFixed:nn(o.saveFixed),
+        activeDays:Math.max(1,Math.min(7,Number(o.activeDays)||5)),
+        bufferPct:Math.max(0,Math.min(30,Number(o.bufferPct)||0)),
         pool1Name:(o.pool1Name||'Dana Cadangan').trim(),
         pool2Name:(o.pool2Name||'Tabungan Skincare').trim(),
-        pool2Pct:Number(o.pool2Pct),
-        roundStep:Number(o.roundStep)||10000
-      });
+        pool2Pct:Number(o.pool2Pct)||0,
+        roundStep:Number(o.roundStep)||10000,
+        updatedAt:Date.now()
+      };
+      R['cfg_budget']=newCfg; save(); push(newCfg);
+      syncWeekWithStrategy(wk, true);
+      syncSimWithCfg();
+      render();
     }
   };
   showDlg();
@@ -884,14 +1008,14 @@ function wkData(w){
     if(wObj(id).kind==='cash') physCash+=bal; else physSal+=bal;
   });
 
-  const unsettledUpfront=Math.max(0, upfrontPending + upfrontKept - setorSettled);
+  const unsettledUpfront=upfrontPending + Math.max(0, upfrontKept - setorSettled);
   const physTotal=physCash+physSal;
   const theo=physTotal - unsettledUpfront;
   const incOp=inc - upfront;
 
   // Hitung Pos Pasti Kepake (Amplop Alokasi Fleksibel) untuk minggu w
   const envMap={};
-  const ensureEnv=(id,nm)=>{if(!envMap[id])envMap[id]={id,name:nm||envName(id),alloc:0,spent:0,rem:0}};
+  const ensureEnv=(id,nm)=>{if(!envMap[id]){const live=R[id]&&!R[id].del?R[id].name:'';envMap[id]={id,name:live||nm||envName(id),alloc:0,spent:0,rem:0}}};
   L('in').forEach(r=>{
     if(r.week!==w || !Array.isArray(r.allocs)) return;
     r.allocs.forEach(a=>{if(a&&a.envId&&nn(a.amt)>0){ensureEnv(a.envId,a.name);envMap[a.envId].alloc+=nn(a.amt)}});
@@ -980,13 +1104,14 @@ function pools(){
   return{sk,rs};
 }
 
-function suggestUpfront(cashIn,saldoIn,weekKey){
+function suggestUpfront(cashIn,saldoIn,weekKey,excludeId){
   const gross=cashIn+saldoIn;
   if(gross<=0)return 0;
   const cfg=getBudgetCfg();
   if(cfg.saveMode==='pct')return Math.round(gross*(cfg.savePct/100));
   if(cfg.saveMode==='fixed'){
-    const rem=Math.max(0,cfg.saveFixed - wkData(weekKey).upfront);
+    const exU=excludeId&&R[excludeId]?((R[excludeId].saveCash||0)+(R[excludeId].saveSaldo||0)):0;
+    const rem=Math.max(0,cfg.saveFixed - Math.max(0,wkData(weekKey).upfront - exU));
     return Math.min(rem,Math.round(gross*0.5));
   }
   return 0;
@@ -1003,16 +1128,28 @@ function distributeCut(amt,cashAvail,saldoAvail,pref){
 function calcDailySafe(w){
   const today=td(), dayIdx=di(today), cfg=getBudgetCfg();
   let spentTodayFree=0, spentTodayAll=0;
+  const envSpentTodayMap={};
   L('tx').forEach(r=>{
     if(r.week===w && r.date===today && r.src!=='skin'){
       spentTodayAll+=r.amt;
-      if(!r.envId) spentTodayFree+=r.amt;
+      if(!r.envId){spentTodayFree+=r.amt;}
+      else{envSpentTodayMap[r.envId]=(envSpentTodayMap[r.envId]||0)+r.amt;}
     }
   });
   L('tf').forEach(r=>{if(r.date===today){spentTodayFree+=(r.fee||0);spentTodayAll+=(r.fee||0);}});
 
   const D=wkData(w);
-  const spentToday=D.envAllocTotal>0?spentTodayFree:spentTodayAll;
+  // Hitung porsi kelebihan Pos Pasti HARI INI yang merembes ke Sisa Bebas
+  let envSpillToday=0;
+  D.envList.forEach(ev=>{
+    const spToday=envSpentTodayMap[ev.id]||0;
+    if(spToday>0){
+      const overNow=Math.max(0, ev.spent - ev.alloc);
+      const overBefore=Math.max(0, (ev.spent - spToday) - ev.alloc);
+      envSpillToday+=Math.max(0, overNow - overBefore);
+    }
+  });
+  const spentToday=D.envAllocTotal>0?(spentTodayFree+envSpillToday):spentTodayAll;
   const startOfDayPool = D.spendable + spentToday;
   const remActiveDays = Math.max(1, cfg.activeDays - dayIdx);
   const bufferNominal = Math.max(0, Math.round(startOfDayPool * (cfg.bufferPct / 100)));
@@ -1156,7 +1293,7 @@ function addIn(editId){
 
   const d=$('#dlg');
   d.innerHTML=`<form method="dialog">
-    <h3 style="margin-top:0">${ex?'Edit Pemasukan Sangu':'Uang Sangu Masuk & Alokasi'}</h3>
+    <div class="row" style="margin-top:0"><h3 style="margin:0">${ex?'Edit Pemasukan Sangu':'Uang Sangu Masuk & Alokasi'}</h3>${ex?'<button type="button" id="in_recalc_btn" class="ghost" style="padding:4px 9px;font-size:.74rem">Hitung Ulang Strategi</button>':''}</div>
     <div class="grid2" style="gap:10px">
       <label style="margin:4px 0">Wadah Cash
         <select name="wCashId">${(opCash.length?opCash:activeWallets()).map(w=>`<option value="${w.id}"${ex&&normW(ex.wCashId)===w.id?' selected':''}>${esc(w.name)}</option>`).join('')}</select>
@@ -1233,7 +1370,7 @@ function addIn(editId){
     const wKey=mon($('#in_d').value||td()), pref=$('#in_pref').value;
     const confNow=$('#in_conf').value==='1', step=Number($('#in_step').value)||10000;
     if(pref==='none') $('#in_cut').value=0;
-    else if(!manualCut) $('#in_cut').value=suggestUpfront(c,s,wKey);
+    else if(!manualCut) $('#in_cut').value=suggestUpfront(c,s,wKey,editId);
     const reqCut=pref==='none'?0:nn($('#in_cut').value);
     const [sc,ss]=distributeCut(reqCut,c,s,pref);
     const cutTotal=sc+ss, opTotal=gross-cutTotal;
@@ -1283,6 +1420,7 @@ function addIn(editId){
   d.querySelectorAll('.in_env_inp').forEach(inp=>{
     inp.oninput=()=>{manualEnv.add(inp.dataset.eid);recalc()};
   });
+  if($('#in_recalc_btn')){$('#in_recalc_btn').onclick=()=>{manualCut=false;manualEnv.clear();if($('#in_pref').value==='none')$('#in_pref').value='auto';recalc();};}
   recalc();
 
   d.querySelector('form').onsubmit=e=>{
@@ -1303,6 +1441,7 @@ function addIn(editId){
         wCashId:o.wCashId||'w_cash', cash:c,
         wSaldoId:o.wSaldoId||'w_saldo', saldo:s,
         saveCash:sc, saveSaldo:ss, saveDestId:o.saveDestId||'w_vault',
+        saveWalletId:'',
         saveConfirmed:(sc+ss)===0?true:(o.saveConf==='1'),
         allocs, note:o.note||''
       });
@@ -1836,7 +1975,10 @@ function editEnv(id){
     if(!o.name.trim()){alert('Nama pos wajib diisi.');return false;}
     const v=nn(o.val);
     if(o.mode==='pct'&&v>90){alert('Persentase maksimal 90%.');return false;}
-    put({...(e||{type:'env'}),id:e?id:'env_'+Date.now().toString(36),name:o.name.trim(),mode:o.mode||'fixed',val:v,catId:o.catId||'',active:o.active!=='0',arch:o.arch==='1'});
+    const rec={...(e||{type:'env'}),id:e?id:'env_'+Date.now().toString(36),name:o.name.trim(),mode:o.mode||'fixed',val:v,catId:o.catId||'',active:o.active!=='0',arch:o.arch==='1',updatedAt:Date.now()};
+    R[rec.id]=rec; save(); push(rec);
+    syncWeekEnvs(wk, rec);
+    render();
   });
 }
 
@@ -1844,7 +1986,7 @@ function editEnv(id){
 function adjustEnv(presetFrom){
   const D=wkData(wk);
   const allE=envs().filter(e=>!e.arch);
-  const fromOpts=[['','Sisa Bebas (Keperluan Lain)'],...allE.map(e=>[e.id,`${e.name} (Sisa ${rpRaw((D.envList.find(x=>x.id===e.id)||{rem:0}).rem)})`])];
+  const fromOpts=[['','Sisa Bebas (Keperluan Lain)'],...allE.map(e=>[e.id,`${e.name} (Sisa ${rp((D.envList.find(x=>x.id===e.id)||{rem:0}).rem)})`])];
   const toOpts=[['','Sisa Bebas (Keperluan Lain)'],...allE.map(e=>[e.id,e.name])];
   ask('Pindah / Cairkan Pos Alokasi Minggu Ini',[
     {k:'fromEnv',l:'Ambil Dari',o:fromOpts,v:presetFrom||''},
@@ -2216,17 +2358,20 @@ function bindFab(){
 // ===== 18. SWIPE GESTURE PADA RIWAYAT (GESER KIRI = HAPUS, KANAN = EDIT) =====
 function bindSwipe(){
   document.querySelectorAll('.hist-item[data-id]').forEach(el=>{
+    const wrap=el.closest('.hist-wrap');
     let sx=0,sy=0,dx=0,dragging=false;
     el.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;dragging=true;el.style.transition='none'},{passive:true});
     el.addEventListener('touchmove',e=>{
       if(!dragging)return;
       const mx=e.touches[0].clientX-sx, my=e.touches[0].clientY-sy;
-      if(Math.abs(my)>Math.abs(mx)&&Math.abs(dx)<12){dragging=false;el.style.transform='';return;}
+      if(Math.abs(my)>Math.abs(mx)&&Math.abs(dx)<12){dragging=false;el.style.transform='';wrap&&wrap.classList.remove('swiping');return;}
       dx=Math.max(-96,Math.min(96,mx));
+      if(wrap) wrap.classList.toggle('swiping',Math.abs(dx)>8);
       el.style.transform=`translateX(${dx}px)`;
     },{passive:true});
     el.addEventListener('touchend',()=>{
       if(!dragging)return; dragging=false; el.style.transition='transform .18s ease'; el.style.transform='';
+      wrap&&wrap.classList.remove('swiping');
       const id=el.dataset.id, ef=el.dataset.edit;
       if(dx<-68) del(id);
       else if(dx>68 && ef) new Function(ef)();
@@ -2412,7 +2557,7 @@ function home(){
     h+=`<div class="card orn-glow" style="--card-glow:rgba(56,189,248,.16)">
       <div class="row" style="margin-top:0">
         <div>
-          <small>Pemisahan Dana Fleksibel Minggu Ini</small>
+          <small>Pemisahan Dana Fleksibel (Operasional Bersih: ${rp(D.theo)})</small>
           <b style="font-size:1.12em">Pos Pasti: ${rp(D.envReserved)} <span style="font-weight:500;color:var(--m);font-size:.82em">· Sisa Bebas: <span class="${D.spendable>=0?'pos':'neg'}">${rp(D.spendable)}</span></span></b>
         </div>
         <div style="display:flex;gap:5px">
@@ -2895,18 +3040,25 @@ function simLoadScenario(id){
 
 function simApplyToApp(){
   const s=initSim(), cur=getBudgetCfg();
-  const msg=`Terapkan pengaturan simulasi ini ke strategi SanguTracker aktif?\n\n• Mode Potong Awal: ${s.saveMode==='pct'?s.savePct+'%':(s.saveMode==='fixed'?rp(s.saveFixed)+'/mg':'Nonaktif')}\n• Target Hari Aktif: ${Math.min(7,s.activeDays)} hari/minggu\n• Sabuk Penyangga: ${s.bufferPct}%`;
+  const nextPct=s.savePct!==undefined&&!isNaN(Number(s.savePct))?Math.max(0,Math.min(50,Number(s.savePct))):15;
+  const nextBuf=s.bufferPct!==undefined&&!isNaN(Number(s.bufferPct))?Math.max(0,Math.min(30,Number(s.bufferPct))):5;
+  const msg=`Terapkan pengaturan simulasi ini ke strategi SanguTracker aktif?\n\n• Mode Potong Awal: ${s.saveMode==='pct'?nextPct+'%':(s.saveMode==='fixed'?rpRaw(s.saveFixed)+'/mg':'Nonaktif')}\n• Target Hari Aktif: ${Math.min(7,s.activeDays)} hari/minggu\n• Sabuk Penyangga: ${nextBuf}%`;
   if(!confirm(msg)) return;
-  put({
+  const newCfg={
     id:'cfg_budget',type:'cfg',
     saveMode:s.saveMode,
-    savePct:Math.max(0,Math.min(50,Number(s.savePct)||15)),
+    savePct:nextPct,
     saveFixed:nn(s.saveFixed),
     activeDays:Math.max(1,Math.min(7,Number(s.activeDays)||5)),
-    bufferPct:Math.max(0,Math.min(30,Number(s.bufferPct)||5)),
-    pool1Name:cur.pool1Name,pool2Name:cur.pool2Name,pool2Pct:cur.pool2Pct
-  });
-  alert('Strategi simulasi berhasil diterapkan ke SanguTracker! Cek hasilnya di tab Ringkasan.');
+    bufferPct:nextBuf,
+    pool1Name:cur.pool1Name,pool2Name:cur.pool2Name,pool2Pct:cur.pool2Pct,
+    roundStep:cur.roundStep,
+    updatedAt:Date.now()
+  };
+  R['cfg_budget']=newCfg; save(); push(newCfg);
+  syncWeekWithStrategy(wk, true);
+  render();
+  alert('Strategi simulasi berhasil diterapkan & disinkronkan ke minggu berjalan!');
 }
 
 function simResultsHTML(){
