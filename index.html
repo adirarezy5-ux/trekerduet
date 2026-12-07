@@ -685,7 +685,8 @@ function getBudgetCfg(){
     bufferPct:(c&&!c.del&&c.bufferPct!==undefined)?Number(c.bufferPct):5,
     pool1Name:(c&&!c.del&&c.pool1Name)?c.pool1Name:'Dana Cadangan',
     pool2Name:(c&&!c.del&&c.pool2Name)?c.pool2Name:'Tabungan Skincare',
-    pool2Pct:(c&&!c.del&&c.pool2Pct!==undefined)?Number(c.pool2Pct):15
+    pool2Pct:(c&&!c.del&&c.pool2Pct!==undefined)?Number(c.pool2Pct):15,
+    roundStep:(c&&!c.del&&c.roundStep)?Number(c.roundStep):10000
   };
 }
 
@@ -750,6 +751,15 @@ function cfgBudget(){
         <option value="50"${cur.pool2Pct===50?' selected':''}>50% Khusus / 50% Utama</option>
       </select>
     </label>
+    <label>Kelipatan Bulat Ubah Cash → Saldo (untuk Tabungan Persentase)
+      <select name="roundStep">
+        <option value="5000"${cur.roundStep===5000?' selected':''}>Kelipatan Rp5.000 (tukar warung / teman)</option>
+        <option value="10000"${cur.roundStep===10000?' selected':''}>Kelipatan Rp10.000 (Default — top-up minimarket / agen)</option>
+        <option value="20000"${cur.roundStep===20000?' selected':''}>Kelipatan Rp20.000</option>
+        <option value="50000"${cur.roundStep===50000?' selected':''}>Kelipatan Rp50.000 (ATM Setor Tunai)</option>
+        <option value="100000"${cur.roundStep===100000?' selected':''}>Kelipatan Rp100.000 (ATM pecahan 100rb)</option>
+      </select>
+    </label>
     <div class="row" style="margin-top:14px"><button type="button" class="ghost" onclick="$('#dlg').close()">Batal</button><button type="submit" value="ok">Simpan Strategi</button></div>
   </form>`;
   const syncVis=()=>{
@@ -767,7 +777,8 @@ function cfgBudget(){
         activeDays:Number(o.activeDays)||5,bufferPct:Number(o.bufferPct)||0,
         pool1Name:(o.pool1Name||'Dana Cadangan').trim(),
         pool2Name:(o.pool2Name||'Tabungan Skincare').trim(),
-        pool2Pct:Number(o.pool2Pct)
+        pool2Pct:Number(o.pool2Pct),
+        roundStep:Number(o.roundStep)||10000
       });
     }
   };
@@ -775,20 +786,63 @@ function cfgBudget(){
 }
 
 // ===== Perhitungan Keuangan Multi-Wadah + Talangan + Paylater Guard =====
+// Helper: record sangu lama (tanpa field saveConfirmed) dianggap sudah terkonfirmasi
+const isSaveConf=r=>r.saveConfirmed!==false;
+
+// Panduan Pecahan Bulat: tentukan berapa Cash yang harus dijadikan Saldo dulu & berapa Cash yang tetap jadi Cash
+function calcCashToSaldoGuide(cashAvail,saldoAvail,saveTarget,step){
+  const c=Math.max(0,Math.round(cashAvail||0));
+  const s=Math.max(0,Math.round(saldoAvail||0));
+  const t=Math.max(0,Math.round(saveTarget||0));
+  const st=Math.max(1000,Math.round(step||getBudgetCfg().roundStep||10000));
+  if(t<=0) return {shortfall:0,cashToSaldo:0,cashKeep:c,saldoAfterTopup:s,saldoAfterSave:s,canFulfill:true,step:st};
+  const shortfall=Math.max(0,t-s);
+  if(shortfall===0){
+    return {shortfall:0,cashToSaldo:0,cashKeep:c,saldoAfterTopup:s,saldoAfterSave:s-t,canFulfill:true,step:st};
+  }
+  const neededRound=Math.ceil(shortfall/st)*st;
+  let cashToSaldo=0, canFulfill=true;
+  if(neededRound<=c){
+    cashToSaldo=neededRound;
+  }else{
+    const floorRound=Math.floor(c/st)*st;
+    if(s+floorRound>=t){cashToSaldo=floorRound;}
+    else{cashToSaldo=c; canFulfill=(s+c>=t);}
+  }
+  const cashKeep=c-cashToSaldo;
+  const saldoAfterTopup=s+cashToSaldo;
+  const saldoAfterSave=saldoAfterTopup-t;
+  return {shortfall,cashToSaldo,cashKeep,saldoAfterTopup,saldoAfterSave,canFulfill,step:st};
+}
+
 function wkData(w){
   const opBals={};
   wallets().forEach(wl=>{if(wl.role==='op')opBals[wl.id]=0});
-  let inc=0,upfront=0,out=0,loanOut=0,upfrontKept=0,setorSettled=0;
+  let inc=0,upfront=0,upfrontConfirmed=0,upfrontPending=0,out=0,loanOut=0,upfrontKept=0,setorSettled=0;
 
   L('in').forEach(r=>{
     if(r.week!==w)return;
     const wc=normW(r.wCashId||'w_cash'), ws=normW(r.wSaldoId||'w_saldo');
     const c=r.cash||0, s=r.saldo||0, sc=r.saveCash||0, ss=r.saveSaldo||0;
-    const u=sc+ss, dest=r.saveDestId||'keep';
+    const u=sc+ss, dest=r.saveDestId||'keep', conf=isSaveConf(r);
     inc+=c+s; upfront+=u;
-    if(dest==='keep') upfrontKept+=u;
-    if(opBals[wc]!==undefined) opBals[wc]+=c - (dest!=='keep'?sc:0);
-    if(opBals[ws]!==undefined) opBals[ws]+=s - (dest!=='keep'?ss:0);
+    if(conf){
+      upfrontConfirmed+=u;
+      if(dest==='keep') upfrontKept+=u;
+    }else{
+      upfrontPending+=u;
+    }
+    const moved=conf && dest!=='keep';
+    if(opBals[wc]!==undefined) opBals[wc]+=c;
+    if(opBals[ws]!==undefined) opBals[ws]+=s;
+    if(moved && u>0){
+      if(r.saveWalletId && opBals[normW(r.saveWalletId)]!==undefined){
+        opBals[normW(r.saveWalletId)]-=u;
+      }else{
+        if(opBals[wc]!==undefined) opBals[wc]-=sc;
+        if(opBals[ws]!==undefined) opBals[ws]-=ss;
+      }
+    }
   });
 
   L('tx').forEach(r=>{
@@ -830,7 +884,7 @@ function wkData(w){
     if(wObj(id).kind==='cash') physCash+=bal; else physSal+=bal;
   });
 
-  const unsettledUpfront=Math.max(0, upfrontKept - setorSettled);
+  const unsettledUpfront=Math.max(0, upfrontPending + upfrontKept - setorSettled);
   const physTotal=physCash+physSal;
   const theo=physTotal - unsettledUpfront;
   const incOp=inc - upfront;
@@ -861,13 +915,14 @@ function wkData(w){
   const resBills=L('bill').filter(b=>!b.paid && (b.week===w || mon(b.dueDate)===w)).reduce((a,b)=>a+b.amt,0);
   const spendable=theo - resBills - envReserved; // Sisa Bebas (keperluan lain & basis Pagu Harian)
 
-  return{opBals,physCash,physSal,physTotal,inc,incOp,upfront,unsettledUpfront,out,loanOut,resBills,theo,spendable,envList,envAllocTotal,envSpentTotal,envReserved};
+  return{opBals,physCash,physSal,physTotal,inc,incOp,upfront,upfrontConfirmed,upfrontPending,upfrontKept,unsettledUpfront,out,loanOut,resBills,theo,spendable,envList,envAllocTotal,envSpentTotal,envReserved};
 }
 
 function nonOpWalletBals(){
   const bals={};
   wallets().forEach(wl=>{if(wl.role!=='op')bals[wl.id]=(wl.initBal||0)});
   L('in').forEach(r=>{
+    if(!isSaveConf(r))return;
     const dest=r.saveDestId||'keep', u=(r.saveCash||0)+(r.saveSaldo||0);
     if(bals[dest]!==undefined && u>0) bals[dest]+=u;
   });
@@ -900,7 +955,7 @@ function nonOpWalletBals(){
 }
 
 function weekSavedTotal(w){
-  const u=wkData(w).upfront;
+  const u=wkData(w).upfrontConfirmed;
   const c=cl(w);
   if(!c) return Math.max(0,u);
   const bonus=Math.max(0,(c.rc||0)+(c.rs||0));
@@ -916,7 +971,7 @@ function splitSaving(amount){
 function pools(){
   let sk=0,rs=0;
   const ws=new Set();
-  L('in').forEach(r=>{if(((r.saveCash||0)+(r.saveSaldo||0))>0)ws.add(r.week)});
+  L('in').forEach(r=>{if(isSaveConf(r)&&((r.saveCash||0)+(r.saveSaldo||0))>0)ws.add(r.week)});
   L('close').forEach(c=>ws.add(c.week));
   ws.forEach(w=>{const a=splitSaving(weekSavedTotal(w));sk+=a[0];rs+=a[1]});
   L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});
@@ -1087,7 +1142,7 @@ function addTx(editId,preset){
   showDlg();
 }
 
-// ===== 2. UANG SANGU MASUK + AUTO-ALOKASI POS PASTI KEPAKE =====
+// ===== 2. UANG SANGU MASUK + AUTO-ALOKASI + PANDUAN CASH BULAT =====
 function addIn(editId){
   const ex=editId?R[editId]:null, cfg=getBudgetCfg();
   const opCash=activeWallets().filter(w=>w.role==='op'&&w.kind==='cash');
@@ -1097,6 +1152,7 @@ function addIn(editId){
   const exAllocMap={};
   if(ex&&Array.isArray(ex.allocs)) ex.allocs.forEach(a=>{exAllocMap[a.envId]=nn(a.amt)});
   const modeLabel=cfg.saveMode==='pct'?`otomatis ${cfg.savePct}%`:(cfg.saveMode==='fixed'?`target ${rpRaw(cfg.saveFixed)}/mg`:'nonaktif');
+  const exConf=ex?isSaveConf(ex):false;
 
   const d=$('#dlg');
   d.innerHTML=`<form method="dialog">
@@ -1121,10 +1177,27 @@ function addIn(editId){
       <label style="margin:4px 0">Potong Tabungan Awal (${modeLabel})
         <input id="in_cut" name="cut" type="number" inputmode="numeric" min="0" value="${ex?(ex.saveCash||0)+(ex.saveSaldo||0):0}">
       </label>
-      <label style="margin:4px 0">Simpan Fisik Tabungan Ke
+      <label style="margin:4px 0">Tujuan Rekening Brankas
         <select id="in_dest" name="saveDestId">
           ${vaultW.map(w=>`<option value="${w.id}"${(!ex||ex.saveDestId===w.id)?' selected':''}>${esc(w.name)}</option>`).join('')}
           <option value="keep"${ex&&ex.saveDestId==='keep'?' selected':''}>Masih campur di dompet/saldo dulu</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid2" style="gap:10px">
+      <label style="margin:4px 0">Status Masuk Tabungan Wajib
+        <select id="in_conf" name="saveConf">
+          <option value="0"${!exConf?' selected':''}>Tunggu konfirmasi saya (saldo tabungan belum ditambah)</option>
+          <option value="1"${exConf?' selected':''}>Sudah masuk sekarang (langsung tambah tabungan)</option>
+        </select>
+      </label>
+      <label style="margin:4px 0">Bulatkan Cash → Saldo per
+        <select id="in_step" name="step">
+          <option value="5000"${cfg.roundStep===5000?' selected':''}>Rp5.000</option>
+          <option value="10000"${cfg.roundStep===10000?' selected':''}>Rp10.000</option>
+          <option value="20000"${cfg.roundStep===20000?' selected':''}>Rp20.000</option>
+          <option value="50000"${cfg.roundStep===50000?' selected':''}>Rp50.000 (ATM)</option>
+          <option value="100000"${cfg.roundStep===100000?' selected':''}>Rp100.000</option>
         </select>
       </label>
     </div>
@@ -1158,12 +1231,14 @@ function addIn(editId){
   const recalc=()=>{
     const c=nn($('#in_c').value), s=nn($('#in_s').value), gross=c+s;
     const wKey=mon($('#in_d').value||td()), pref=$('#in_pref').value;
+    const confNow=$('#in_conf').value==='1', step=Number($('#in_step').value)||10000;
     if(pref==='none') $('#in_cut').value=0;
     else if(!manualCut) $('#in_cut').value=suggestUpfront(c,s,wKey);
     const reqCut=pref==='none'?0:nn($('#in_cut').value);
     const [sc,ss]=distributeCut(reqCut,c,s,pref);
     const cutTotal=sc+ss, opTotal=gross-cutTotal;
     const [sk,rs]=splitSaving(cutTotal);
+    const g=calcCashToSaldoGuide(c,s,cutTotal,step);
 
     let envTot=0;
     d.querySelectorAll('.in_env_inp').forEach(inp=>{
@@ -1177,16 +1252,32 @@ function addIn(editId){
     });
     const freeNet=opTotal - envTot;
 
+    let guideHtml='';
+    if(cutTotal>0){
+      guideHtml=g.cashToSaldo>0
+        ? `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--b)">
+            <small style="font-weight:700;color:var(--t);display:block">Panduan Cash → Saldo (Bulat per ${rpRaw(g.step)})</small>
+            <div class="preview-row"><span>Cash wajib dijadikan Saldo dulu</span><span class="wip"><b>${rpRaw(g.cashToSaldo)}</b></span></div>
+            <div class="preview-row"><span>Cash yang tetap menjadi Cash</span><span class="pos"><b>${rpRaw(g.cashKeep)}</b></span></div>
+            <small style="display:block">Setelah setor ${rpRaw(g.cashToSaldo)} → transfer ${rpRaw(cutTotal)} ke Brankas → kembalian <b>${rpRaw(g.saldoAfterSave)}</b> tetap jadi Saldo operasional.</small>
+          </div>`
+        : `<div style="margin-top:7px;padding-top:7px;border-top:1px dashed var(--b)">
+            <small class="pos">✓ Saldo digital (${rpRaw(s)}) sudah cukup untuk tabungan ${rpRaw(cutTotal)}. Seluruh Cash <b>${rpRaw(c)}</b> bisa tetap jadi Cash!</small>
+          </div>`;
+    }
+
     $('#in_prev').innerHTML=`
       <div class="preview-row"><span>Total Sangu Masuk</span><span>${rpRaw(gross)}</span></div>
-      <div class="preview-row"><span class="pos">Tabungan Wajib Awal</span><span class="pos">- ${rpRaw(cutTotal)}</span></div>
-      ${cutTotal>0?`<small style="display:block;margin-bottom:3px">↳ ${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}%: ${rpRaw(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)} ${cfg.pool2Pct}%: ${rpRaw(sk)}`:''}</small>`:''}
+      <div class="preview-row"><span class="${confNow?'pos':'wip'}">Tabungan Wajib Awal ${confNow?'(Langsung Masuk)':'(Menunggu Konfirmasi)'}</span><span class="${confNow?'pos':'wip'}">- ${rpRaw(cutTotal)}</span></div>
+      ${cutTotal>0?`<small style="display:block;margin-bottom:3px">↳ ${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}%: ${rpRaw(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)} ${cfg.pool2Pct}%: ${rpRaw(sk)}`:''}${!confNow?' · <b>Saldo tabungan belum ditambah</b> sebelum kamu konfirmasi':''}</small>`:''}
       ${envTot>0?`<div class="preview-row"><span>Pos Pasti Kepake (${aEnvs.length} pos)</span><span>- ${rpRaw(envTot)}</span></div>`:''}
       <div class="preview-row hi"><span>Sisa Bebas (Keperluan Lain / Pagu)</span><span class="${freeNet>=0?'pos':'neg'}">${rpRaw(freeNet)}</span></div>
       ${freeNet<0?`<small class="neg">Total alokasi melebihi modal operasional sebesar ${rpRaw(-freeNet)}. Kurangi salah satu pos di atas.</small>`:''}
+      ${guideHtml}
     `;
   };
   $('#in_c').oninput=recalc; $('#in_s').oninput=recalc; $('#in_d').onchange=recalc;
+  $('#in_conf').onchange=recalc; $('#in_step').onchange=recalc;
   $('#in_pref').onchange=()=>{if($('#in_pref').value!=='none')manualCut=false;recalc()};
   $('#in_cut').oninput=()=>{manualCut=true;if($('#in_pref').value==='none')$('#in_pref').value='auto';recalc()};
   d.querySelectorAll('.in_env_inp').forEach(inp=>{
@@ -1212,11 +1303,167 @@ function addIn(editId){
         wCashId:o.wCashId||'w_cash', cash:c,
         wSaldoId:o.wSaldoId||'w_saldo', saldo:s,
         saveCash:sc, saveSaldo:ss, saveDestId:o.saveDestId||'w_vault',
+        saveConfirmed:(sc+ss)===0?true:(o.saveConf==='1'),
         allocs, note:o.note||''
       });
     }
   };
   showDlg();
+}
+
+// Konfirmasi Tabungan Wajib Minggu Ini + Otomatis Catat Ubah Cash -> Saldo Bulat
+function confirmUpfrontDlg(w){
+  const targetW=w||wk, D=wkData(targetW), cfg=getBudgetCfg();
+  const pendRecs=L('in').filter(r=>r.week===targetW && !isSaveConf(r) && ((r.saveCash||0)+(r.saveSaldo||0))>0);
+  if(!pendRecs.length){alert('Tidak ada tabungan wajib yang menunggu konfirmasi di minggu ini.');return;}
+  const pendTot=pendRecs.reduce((a,r)=>a+(r.saveCash||0)+(r.saveSaldo||0),0);
+  const opCash=activeWallets().filter(wl=>wl.role==='op'&&wl.kind==='cash');
+  const opDig=activeWallets().filter(wl=>wl.role==='op'&&wl.kind!=='cash');
+  const vaultW=activeWallets().filter(wl=>wl.role==='vault');
+  const defDest=pendRecs[0].saveDestId&&pendRecs[0].saveDestId!=='keep'?pendRecs[0].saveDestId:(vaultW[0]?.id||'w_vault');
+  const [sk,rs]=splitSaving(pendTot);
+
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog">
+    <h3 style="margin-top:0">Konfirmasi Tabungan Wajib Masuk</h3>
+    <div class="preview-box" style="margin-top:0">
+      <div class="preview-row"><span>Nominal Tabungan Wajib</span><span class="pos"><b>${rpRaw(pendTot)}</b></span></div>
+      <small style="display:block">↳ Masuk ${esc(cfg.pool1Name)}: ${rpRaw(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)}: ${rpRaw(sk)}`:''}</small>
+      <small style="display:block;margin-top:3px">Posisi saat ini: Cash <b>${rpRaw(D.physCash)}</b> · Saldo <b>${rpRaw(D.physSal)}</b></small>
+    </div>
+    <div class="grid2" style="gap:10px">
+      <label style="margin:4px 0">Tujuan Rekening Brankas
+        <select id="cf_dest" name="destId">
+          ${vaultW.map(wl=>`<option value="${wl.id}"${wl.id===defDest?' selected':''}>${esc(wl.name)}</option>`).join('')}
+          <option value="keep"${defDest==='keep'?' selected':''}>Simpan terpisah (non-rekening)</option>
+        </select>
+      </label>
+      <label style="margin:4px 0">Kelipatan Bulat Cash → Saldo
+        <select id="cf_step" name="step">
+          <option value="5000"${cfg.roundStep===5000?' selected':''}>Rp5.000</option>
+          <option value="10000"${cfg.roundStep===10000?' selected':''}>Rp10.000</option>
+          <option value="20000"${cfg.roundStep===20000?' selected':''}>Rp20.000</option>
+          <option value="50000"${cfg.roundStep===50000?' selected':''}>Rp50.000 (ATM)</option>
+          <option value="100000"${cfg.roundStep===100000?' selected':''}>Rp100.000</option>
+        </select>
+      </label>
+    </div>
+    <div class="preview-box" id="cf_guide"></div>
+    <div id="cf_topup_box">
+      <label>Catat Otomatis Ubah Cash → Saldo?
+        <select id="cf_auto" name="autoTopup">
+          <option value="1">Ya, catat otomatis ubah Cash → Saldo sesuai nominal bulat</option>
+          <option value="0">Tidak perlu (saya sudah catat / transfer manual)</option>
+        </select>
+      </label>
+      <div id="cf_topup_fields">
+        <div class="grid2" style="gap:10px">
+          <label style="margin:4px 0">Ambil Dari Wadah Cash
+            <select name="fromCashId">${(opCash.length?opCash:activeWallets()).map(wl=>`<option value="${wl.id}">${esc(wl.name)}</option>`).join('')}</select>
+          </label>
+          <label style="margin:4px 0">Jadikan Saldo Ke
+            <select id="cf_sal1" name="toSaldoId">${(opDig.length?opDig:activeWallets()).map(wl=>`<option value="${wl.id}">${esc(wl.name)}</option>`).join('')}</select>
+          </label>
+        </div>
+        <div class="grid2" style="gap:10px">
+          <label style="margin:4px 0">Nominal Cash Dijadikan Saldo (Bulat)
+            <input id="cf_tamt" name="topupAmt" type="number" inputmode="numeric" min="0" value="0">
+          </label>
+          <label style="margin:4px 0">Biaya Admin Top-Up (Rp)
+            <input name="fee" type="number" inputmode="numeric" min="0" value="0">
+          </label>
+        </div>
+      </div>
+    </div>
+    <div id="cf_src_only" style="display:none">
+      <label>Sumber Rekening Saldo yang Ditransfer ke Brankas
+        <select id="cf_sal2" name="srcSaldoId">${(opDig.length?opDig:activeWallets()).map(wl=>`<option value="${wl.id}">${esc(wl.name)}</option>`).join('')}</select>
+      </label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="ghost" onclick="$('#dlg').close()">Nanti Dulu</button>
+      <button type="submit" value="ok">Konfirmasi & Tambah Tabungan</button>
+    </div>
+  </form>`;
+
+  let manualTopup=false;
+  const upd=()=>{
+    const step=Number($('#cf_step').value)||10000;
+    const g=calcCashToSaldoGuide(D.physCash,D.physSal,pendTot,step);
+    const needTopup=g.cashToSaldo>0;
+    if(!manualTopup) $('#cf_tamt').value=g.cashToSaldo;
+    $('#cf_topup_box').style.display=needTopup?'block':'none';
+    $('#cf_src_only').style.display=needTopup?'none':'block';
+    $('#cf_topup_fields').style.display=(needTopup && $('#cf_auto').value==='1')?'block':'none';
+
+    const curTopup=needTopup?nn($('#cf_tamt').value):0;
+    const cashKeepLive=Math.max(0,D.physCash-curTopup);
+    const salRemLive=D.physSal+curTopup-pendTot;
+
+    $('#cf_guide').innerHTML=needTopup
+      ? `<small style="font-weight:700;color:var(--t);display:block;margin-bottom:4px">Panduan Pecahan Bulat (Kelipatan ${rpRaw(step)})</small>
+         <div class="preview-row"><span>1. Ubah Cash → Saldo dulu</span><span class="wip"><b>${rpRaw(curTopup)}</b></span></div>
+         <div class="preview-row"><span>2. Cash yang tetap jadi Cash</span><span class="pos"><b>${rpRaw(cashKeepLive)}</b></span></div>
+         <div class="preview-row"><span>3. Transfer ke Brankas</span><span class="pos"><b>${rpRaw(pendTot)}</b></span></div>
+         <div class="preview-row hi"><span>Sisa Kembalian di Saldo</span><span class="${salRemLive>=0?'pos':'neg'}">${rpRaw(salRemLive)}</span></div>`
+      : `<div class="pos" style="font-weight:700">✓ Saldo digital (${rpRaw(D.physSal)}) sudah cukup!</div>
+         <small style="display:block;margin-top:3px">Tidak perlu ubah Cash ke Saldo. Seluruh Cash (<b>${rpRaw(D.physCash)}</b>) tetap utuh jadi Cash, dan sisa Saldo setelah transfer menjadi <b>${rpRaw(D.physSal-pendTot)}</b>.</small>`;
+  };
+  $('#cf_step').onchange=()=>{manualTopup=false;upd()};
+  $('#cf_auto').onchange=upd;
+  $('#cf_tamt').oninput=()=>{manualTopup=true;upd()};
+  upd();
+
+  d.querySelector('form').onsubmit=e=>{
+    if(!e.submitter||e.submitter.value==='ok'){
+      const o=Object.fromEntries(new FormData(e.target));
+      const dest=o.destId||'w_vault';
+      const step=Number(o.step)||10000;
+      const g=calcCashToSaldoGuide(D.physCash,D.physSal,pendTot,step);
+      const batch=[];
+      const paySaldoId=g.cashToSaldo>0?(o.toSaldoId||'w_saldo'):(o.srcSaldoId||'w_saldo');
+      if(g.cashToSaldo>0 && o.autoTopup==='1' && nn(o.topupAmt)>0){
+        const tfRec={
+          id:Date.now().toString(36)+'ct'+Math.random().toString(36).slice(2,5),
+          type:'tf', date:td(),
+          from:o.fromCashId||'w_cash', to:paySaldoId,
+          amt:nn(o.topupAmt), fee:nn(o.fee), tfKind:'normal',
+          note:'Ubah Cash ke Saldo (bulat tabungan wajib)',
+          updatedAt:Date.now()
+        };
+        R[tfRec.id]=tfRec; batch.push(tfRec);
+      }
+      pendRecs.forEach((r,i)=>{
+        const updR={
+          ...r,
+          saveConfirmed:true,
+          saveDestId:dest,
+          saveWalletId:dest==='keep'?'':paySaldoId,
+          updatedAt:Date.now()+i+1
+        };
+        R[updR.id]=updR; batch.push(updR);
+      });
+      save(); commitBatch(batch); render();
+    }
+  };
+  showDlg();
+}
+
+function cancelPendingUpfront(w){
+  const targetW=w||wk;
+  const pendRecs=L('in').filter(r=>r.week===targetW && !isSaveConf(r) && ((r.saveCash||0)+(r.saveSaldo||0))>0);
+  if(!pendRecs.length)return;
+  const tot=pendRecs.reduce((a,r)=>a+(r.saveCash||0)+(r.saveSaldo||0),0);
+  if(!confirm(`Batalkan penguncian Tabungan Wajib sebesar ${rpRaw(tot)}? Dana akan kembali utuh ke operasional minggu ini dan tidak masuk ke saldo tabungan.`))return;
+  const batch=[];
+  pendRecs.forEach((r,i)=>{
+    const isLockOnly=(r.cash||0)===0&&(r.saldo||0)===0;
+    const updR=isLockOnly
+      ? {...r,del:true,updatedAt:Date.now()+i}
+      : {...r,saveCash:0,saveSaldo:0,saveConfirmed:true,updatedAt:Date.now()+i};
+    R[updR.id]=updR; batch.push(updR);
+  });
+  save(); commitBatch(batch); render();
 }
 
 function lockUpfrontNow(){
@@ -1228,14 +1475,22 @@ function lockUpfrontNow(){
   const d=$('#dlg');
   d.innerHTML=`<form method="dialog">
     <h3 style="margin-top:0">Kunci Tabungan Awal Minggu Ini</h3>
-    <p class="m" style="margin:0 0 8px;font-size:.83rem">Sisihkan dari sisa operasional (${rp(availTotal)}) agar langsung terkunci di tabungan.</p>
+    <p class="m" style="margin:0 0 8px;font-size:.83rem">Kunci sebagian dari sisa operasional (${rp(availTotal)}). Saldo tabungan baru bertambah setelah kamu konfirmasi sudah masuk.</p>
     <label>Nominal Dikunci (Rp)<input id="lk_a" name="amt" type="number" inputmode="numeric" min="0" max="${availTotal}" value="${sug}"></label>
-    <label>Simpan Fisik Ke Rekening
-      <select name="saveDestId">
-        ${vaultW.map(wl=>`<option value="${wl.id}">${esc(wl.name)}</option>`).join('')}
-        <option value="keep">Masih campur di dompet/saldo</option>
-      </select>
-    </label>
+    <div class="grid2" style="gap:10px">
+      <label style="margin:4px 0">Tujuan Rekening Brankas
+        <select name="saveDestId">
+          ${vaultW.map(wl=>`<option value="${wl.id}">${esc(wl.name)}</option>`).join('')}
+          <option value="keep">Masih campur di dompet/saldo</option>
+        </select>
+      </label>
+      <label style="margin:4px 0">Status Masuk Tabungan
+        <select id="lk_conf" name="saveConf">
+          <option value="0" selected>Tunggu konfirmasi saya</option>
+          <option value="1">Sudah masuk sekarang</option>
+        </select>
+      </label>
+    </div>
     <label>Sumber Potongan<select id="lk_p" name="pref"><option value="auto">Otomatis (Saldo dulu, lalu Cash)</option><option value="cash">Prioritaskan Cash</option></select></label>
     <div class="preview-box" id="lk_prev"></div>
     <div class="row" style="margin-top:14px"><button type="button" class="ghost" onclick="$('#dlg').close()">Batal</button><button type="submit" value="ok">Kunci Sekarang</button></div>
@@ -1243,15 +1498,21 @@ function lockUpfrontNow(){
   const upd=()=>{
     const [sc,ss]=distributeCut(nn($('#lk_a').value),availCash,availSal,$('#lk_p').value);
     const t=sc+ss,[sk,rs]=splitSaving(t);
-    $('#lk_prev').innerHTML=`<div class="preview-row"><span>Masuk Tabungan Wajib</span><span class="pos">${rp(t)}</span></div><small>↳ ${esc(cfg.pool1Name)}: ${rp(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)}: ${rp(sk)}`:''}</small>`;
+    const confNow=$('#lk_conf').value==='1';
+    const g=calcCashToSaldoGuide(availCash,availSal,t,cfg.roundStep);
+    $('#lk_prev').innerHTML=`
+      <div class="preview-row"><span>${confNow?'Langsung Masuk Tabungan':'Dikunci (Menunggu Konfirmasi)'}</span><span class="${confNow?'pos':'wip'}">${rpRaw(t)}</span></div>
+      <small style="display:block">↳ ${esc(cfg.pool1Name)}: ${rpRaw(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)}: ${rpRaw(sk)}`:''}</small>
+      ${t>0?(g.cashToSaldo>0?`<small style="display:block;margin-top:4px">Panduan bulat: Ubah <b>${rpRaw(g.cashToSaldo)}</b> Cash → Saldo (tetap Cash: <b>${rpRaw(g.cashKeep)}</b>, kembalian Saldo: <b>${rpRaw(g.saldoAfterSave)}</b>).</small>`:`<small class="pos" style="display:block;margin-top:4px">✓ Saldo digital sudah cukup, Cash (${rpRaw(availCash)}) tetap utuh.</small>`):''}
+    `;
   };
-  $('#lk_a').oninput=upd; $('#lk_p').onchange=upd; upd();
+  $('#lk_a').oninput=upd; $('#lk_p').onchange=upd; $('#lk_conf').onchange=upd; upd();
   d.querySelector('form').onsubmit=e=>{
     if(!e.submitter||e.submitter.value==='ok'){
       const o=Object.fromEntries(new FormData(e.target));
       const [sc,ss]=distributeCut(nn(o.amt),availCash,availSal,o.pref||'auto');
       if((sc+ss)<=0){e.preventDefault();alert('Nominal harus > Rp0.');return;}
-      put({type:'in',week:w,date:td(),wCashId:'w_cash',cash:0,wSaldoId:'w_saldo',saldo:0,saveCash:sc,saveSaldo:ss,saveDestId:o.saveDestId||'w_vault',note:'Kunci Tabungan Awal'});
+      put({type:'in',week:w,date:td(),wCashId:'w_cash',cash:0,wSaldoId:'w_saldo',saldo:0,saveCash:sc,saveSaldo:ss,saveDestId:o.saveDestId||'w_vault',saveConfirmed:o.saveConf==='1',note:'Kunci Tabungan Awal'});
     }
   };
   showDlg();
@@ -1304,9 +1565,11 @@ function closeBk(){
   d.innerHTML=`<form method="dialog">
     <h3 style="margin-top:0">Tutup Buku Minggu Ini</h3>
     <div class="preview-box" style="margin-top:0">
-      <div class="preview-row"><span>Tabungan Wajib Awal (Terkunci)</span><span class="pos">${rp(D.upfront)}</span></div>
+      <div class="preview-row"><span>Tabungan Wajib Terkonfirmasi</span><span class="pos">${rp(D.upfrontConfirmed)}</span></div>
+      ${D.upfrontPending>0?`<div class="preview-row"><span class="wip">Menunggu Konfirmasi (belum masuk tabungan)</span><span class="wip">${rp(D.upfrontPending)}</span></div>`:''}
       <div class="preview-row"><span>Sisa Operasional (Sistem)</span><span>${rp(D.theo)}</span></div>
     </div>
+    ${D.upfrontPending>0?`<div class="hint" style="margin:0 0 8px;background:var(--w-soft);color:var(--w)">Ada Tabungan Wajib <b>${rp(D.upfrontPending)}</b> yang belum dikonfirmasi. Sebaiknya <a href="javascript:void(0)" onclick="confirmUpfrontDlg('${w}')" style="color:inherit;font-weight:800">konfirmasi sekarang</a> dulu sebelum tutup buku.</div>`:''}
     ${D.unsettledUpfront>0?`<label>Status Tabungan Awal Belum Disetor (${rp(D.unsettledUpfront)})
       <select id="cl_mix" name="mix">
         <option value="sep"${initMix==='sep'?' selected':''}>Sudah dipisah / tidak ikut dihitung di bawah</option>
@@ -1335,10 +1598,10 @@ function closeBk(){
       const ratio=totalAll>0?(bonus/totalAll):0;
       const rcOp=Math.round(rcIn*ratio), rsOp=bonus-rcOp;
       const ghost=(totalAll - D.unsettledUpfront) - D.theo;
-      return{rcOp,rsOp,shortfall,ghost,bonus,totalSaved:Math.max(0,D.upfront+bonus+shortfall)};
+      return{rcOp,rsOp,shortfall,ghost,bonus,totalSaved:Math.max(0,D.upfrontConfirmed+bonus+shortfall)};
     }
     const ghost=(rcIn+rsIn)-D.theo, bonus=rcIn+rsIn;
-    return{rcOp:rcIn,rsOp:rsIn,shortfall:0,ghost,bonus,totalSaved:D.upfront+bonus};
+    return{rcOp:rcIn,rsOp:rsIn,shortfall:0,ghost,bonus,totalSaved:D.upfrontConfirmed+bonus};
   };
 
   const upd=()=>{
@@ -1788,7 +2051,7 @@ function calcMonthlyStats(ym){
   const getM=m=>{
     let inc=0,out=0,savedTot=0,ghost=0;
     const catM={};
-    L('in').forEach(r=>{if(r.date&&r.date.startsWith(m)){inc+=(r.cash||0)+(r.saldo||0);savedTot+=(r.saveCash||0)+(r.saveSaldo||0)}});
+    L('in').forEach(r=>{if(r.date&&r.date.startsWith(m)){inc+=(r.cash||0)+(r.saldo||0);if(isSaveConf(r))savedTot+=(r.saveCash||0)+(r.saveSaldo||0)}});
     L('tx').forEach(r=>{if(r.date&&r.date.startsWith(m)){out+=r.amt;const nm=cn(r.cat);catM[nm]=(catM[nm]||0)+r.amt}});
     L('close').forEach(c=>{
       if(c.week&&c.week.startsWith(m)){
@@ -1978,7 +2241,8 @@ function buildHistItems(w){
     const u=(r.saveCash||0)+(r.saveSaldo||0);
     const isLockOnly=(r.cash||0)===0&&(r.saldo||0)===0&&u>0;
     const title=isLockOnly?'Kunci Tabungan Awal':'Sangu Masuk'+(r.note?' · '+r.note:'');
-    const sub=isLockOnly?`Potong tabungan awal ${rp(u)}`:`${wn(r.wCashId||'w_cash')} ${rp(r.cash)} · ${wn(r.wSaldoId||'w_saldo')} ${rp(r.saldo)}`+(u>0?` · Tabung awal ${rp(u)}`:'');
+    const confTxt=isSaveConf(r)?'✓':'(tunggu konfirmasi)';
+    const sub=isLockOnly?`Tabungan wajib ${rp(u)} ${confTxt}`:`${wn(r.wCashId||'w_cash')} ${rp(r.cash)} · ${wn(r.wSaldoId||'w_saldo')} ${rp(r.saldo)}`+(u>0?` · Tabung ${rp(u)} ${confTxt}`:'');
     H.push({kind:'in',date:r.date,title,sub,id:r.id,ts:r.updatedAt,wIds:[normW(r.wCashId),normW(r.wSaldoId)],editFn:`addIn('${r.id}')`});
   });
   L('tx').forEach(r=>{
@@ -2083,17 +2347,37 @@ function home(){
 
   h+=wnav(w,weeks().indexOf(w)+1);
 
-  if(D.upfront>0){
-    const [uSk,uRs]=splitSaving(D.upfront);
+  if(D.upfrontPending>0){
+    const g=calcCashToSaldoGuide(D.physCash,D.physSal,D.upfrontPending,cfg.roundStep);
+    const guideLine=g.cashToSaldo>0
+      ? `Panduan bulat: Ubah <b>${rp(g.cashToSaldo)}</b> Cash → Saldo (tetap Cash: <b>${rp(g.cashKeep)}</b> · kembalian Saldo: <b>${rp(g.saldoAfterSave)}</b>).`
+      : `Saldo digital (${rp(D.physSal)}) sudah cukup — langsung transfer <b>${rp(D.upfrontPending)}</b> ke Brankas, seluruh Cash (<b>${rp(D.physCash)}</b>) tetap utuh!`;
+    h+=`<div class="pyf-strip" style="background:linear-gradient(95deg,var(--w-soft),var(--p-soft))">
+      <div class="pyf-left">
+        <div class="pyf-ico" style="color:var(--w)">${ICONS.lock}</div>
+        <div class="pyf-txt">
+          <strong>Tabungan Wajib Menunggu Konfirmasi: <span class="wip">${rp(D.upfrontPending)}</span></strong>
+          <small>Saldo tabungan <b>belum ditambah</b> sebelum kamu konfirmasi.${D.upfrontConfirmed>0?` (Sudah terkonfirmasi minggu ini: ${rp(D.upfrontConfirmed)})`:''}</small>
+          <small style="margin-top:3px;color:var(--t)">💡 ${guideLine}</small>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button style="padding:7px 12px;font-size:.78rem" onclick="confirmUpfrontDlg('${w}')">Konfirmasi Masuk</button>
+        <button class="ghost" style="padding:7px 10px;font-size:.76rem" onclick="cancelPendingUpfront('${w}')">Batal Kunci</button>
+      </div>
+    </div>`;
+  } else if(D.upfrontConfirmed>0){
+    const [uSk,uRs]=splitSaving(D.upfrontConfirmed);
+    const keptRem=Math.max(0, D.unsettledUpfront);
     h+=`<div class="pyf-strip">
       <div class="pyf-left">
         <div class="pyf-ico">${ICONS.lock}</div>
         <div class="pyf-txt">
-          <strong>Tabungan Wajib Minggu Ini: <span class="pos">${rp(D.upfront)}</span></strong>
-          <small>${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}% (${rp(uRs)})${cfg.pool2Pct>0?` + ${esc(cfg.pool2Name)} ${cfg.pool2Pct}% (${rp(uSk)})`:''}${D.unsettledUpfront>0?` · <span class="wip">Belum setor fisik: ${rp(D.unsettledUpfront)}</span>`:' · Sudah aman di Brankas ✓'}</small>
+          <strong>Tabungan Wajib Terkonfirmasi: <span class="pos">${rp(D.upfrontConfirmed)}</span></strong>
+          <small>${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}% (${rp(uRs)})${cfg.pool2Pct>0?` + ${esc(cfg.pool2Name)} ${cfg.pool2Pct}% (${rp(uSk)})`:''}${keptRem>0?` · <span class="wip">Belum setor fisik: ${rp(keptRem)}</span>`:' · Sudah masuk Brankas ✓'}</small>
         </div>
       </div>
-      ${D.unsettledUpfront>0?`<button style="padding:7px 12px;font-size:.78rem" onclick="addTf(null,'setor')">Setor ke Brankas</button>`:`<span class="pill badge-g">Terkunci ✓</span>`}
+      ${keptRem>0?`<button style="padding:7px 12px;font-size:.78rem" onclick="addTf(null,'setor')">Setor ke Brankas</button>`:`<span class="pill badge-g">Masuk Tabungan ✓</span>`}
     </div>`;
   } else if(D.inc>0 && !c){
     h+=`<div class="pyf-strip">
@@ -2212,7 +2496,7 @@ function home(){
     const a=splitSaving(totalSaved);
     h+=`<div class="card orn-glow" style="--card-glow:rgba(52,211,153,.2)"><span class="card-sparkle">${ICONS.sparkle}</span>
       <b>Sudah Tutup Buku · Total Ditabung: ${rp(totalSaved)}</b>
-      <small style="display:block;margin-top:3px">Tabungan Awal: ${rp(D.upfront)} + Bonus Sisa Operasional: ${rp(bonus)}${c.adj<0?' · Koreksi terpakai: '+rp(c.adj):''}</small>
+      <small style="display:block;margin-top:3px">Tabungan Awal Terkonfirmasi: ${rp(D.upfrontConfirmed)} + Bonus Sisa Operasional: ${rp(bonus)}${c.adj<0?' · Koreksi terpakai: '+rp(c.adj):''}</small>
       Selisih (Uang Ghoib): <b style="display:inline;font-size:1em" class="${ghost>0?'pos':ghost<0?'neg':''}">${ghost>0?'+':''}${rp(ghost)}</b><br>
       <small>Total Masuk Brankas → ${esc(cfg.pool1Name)}: ${rp(a[1])}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)}: ${rp(a[0])}`:''}</small>
       <div class="row" style="margin-top:10px"><button class="ghost" onclick="closeBk()">Edit</button><button class="ghost" onclick="undoClose()">Undo</button></div>
