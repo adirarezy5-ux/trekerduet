@@ -397,6 +397,27 @@ canvas{max-width:100%}
 }
 .alloc-in-row input{margin:0;padding:6px 8px;font-size:.84rem}
 
+
+/* ===== ANTI-PERAKAN & CELENGAN SISA PERAK ===== */
+.perak-card{
+  background:linear-gradient(135deg,var(--c) 0%,rgba(252,211,77,.09) 60%,rgba(94,234,212,.09) 100%);
+  border:1px solid var(--b);border-radius:18px;padding:15px;margin:12px 0;box-shadow:var(--sh)
+}
+.perak-grid{display:grid;grid-template-columns:1fr;gap:7px;margin-top:9px}
+@media(min-width:560px){.perak-grid{grid-template-columns:1fr 1fr}}
+.perak-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--c);border:1px solid var(--b);border-radius:12px;padding:8px 11px;font-size:.82rem
+}
+.perak-row strong{display:block;font-size:.86rem}
+.perak-row small{display:block;font-size:.71rem}
+.w-perak-tag{
+  display:inline-block;margin-top:2px;font-size:.67rem;font-weight:700;
+  color:var(--w);background:var(--w-soft);padding:1px 6px;border-radius:99px
+}
+.jar-bar{height:8px;background:var(--b);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.jar-bar i{display:block;height:100%;background:linear-gradient(90deg,#fcd34d,#34d399);border-radius:99px;transition:width .45s ease}
+
 </style>
 </head>
 <body>
@@ -520,7 +541,8 @@ const ICONS={
   eyeOff:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
   env:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
   buy:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
-  report:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+  report:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  coin:`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2 5 1.5 5 4a2.5 2.5 0 0 1-5 0"/><line x1="12" y1="6.5" x2="12" y2="17.5"/></svg>`
 };
 
 // Deteksi In-App Browser (WA, IG, TikTok, FB, LINE) agar pengguna lain tidak bingung saat Login Google diblokir WebView
@@ -697,9 +719,14 @@ function getBudgetCfg(){
     pool1Name:(c&&!c.del&&c.pool1Name)?c.pool1Name:'Dana Cadangan',
     pool2Name:(c&&!c.del&&c.pool2Name)?c.pool2Name:'Tabungan Skincare',
     pool2Pct:(c&&!c.del&&c.pool2Pct!==undefined)?Number(c.pool2Pct):15,
+    roundUnit:(c&&!c.del&&c.roundUnit)?Number(c.roundUnit):1000,
     roundStep:(c&&!c.del&&c.roundStep)?Number(c.roundStep):10000
   };
 }
+// Pembulatan Anti-Perakan ke Kelipatan Terkecilnya (Floor) + Deteksi Sisa Perak
+const getRU=()=>getBudgetCfg().roundUnit||1000;
+const flr=(n,u)=>{const st=Math.max(1,Number(u||getRU())||1000);const v=Math.round(+n||0);return v<=0?0:Math.floor(v/st)*st};
+const remU=(n,u)=>{const st=Math.max(1,Number(u||getRU())||1000);const v=Math.round(+n||0);return v<=0?0:v-flr(v,st)};
 
 // Sinkronkan ulang Tabungan Wajib & Pos Pasti pada minggu berjalan (jika belum Tutup Buku) agar semua angka 100% selaras
 function syncWeekWithStrategy(targetW, askForConfirmed){
@@ -716,7 +743,7 @@ function syncWeekWithStrategy(targetW, askForConfirmed){
   if(askForConfirmed && confRecs.length){
     const oldConfTot=confRecs.reduce((a,r)=>a+(r.saveCash||0)+(r.saveSaldo||0),0);
     const grossConf=confRecs.reduce((a,r)=>a+(r.cash||0)+(r.saldo||0),0);
-    const estNew=cfg.saveMode==='pct'?Math.round(grossConf*(cfg.savePct/100)):(cfg.saveMode==='fixed'?Math.min(cfg.saveFixed,Math.round(grossConf*0.5)):0);
+    const estNew=cfg.saveMode==='pct'?flr(grossConf*(cfg.savePct/100)):(cfg.saveMode==='fixed'?flr(Math.min(cfg.saveFixed,grossConf*0.5)):0);
     if(estNew!==oldConfTot){
       includeConf=confirm(`Minggu ini sudah ada Tabungan Wajib yang terkonfirmasi (${rpRaw(oldConfTot)}). Sesuaikan juga nominalnya ke strategi baru (${rpRaw(estNew)}) agar Sisa Bebas, Pagu Harian & Tabungan langsung selaras?`);
     }
@@ -733,10 +760,10 @@ function syncWeekWithStrategy(targetW, askForConfirmed){
   targetRecs.forEach((r,idx)=>{
     const c=r.cash||0, s=r.saldo||0, gross=c+s;
     let newCut=0;
-    if(cfg.saveMode==='pct') newCut=Math.round(gross*(cfg.savePct/100));
+    if(cfg.saveMode==='pct') newCut=flr(gross*(cfg.savePct/100));
     else if(cfg.saveMode==='fixed'){
       const rem=Math.max(0,cfg.saveFixed-accFixed);
-      newCut=Math.min(rem,Math.round(gross*0.5));
+      newCut=flr(Math.min(rem,gross*0.5));
       accFixed+=newCut;
     }else{
       newCut=0;
@@ -782,8 +809,8 @@ function syncWeekEnvs(targetW, changedEnv){
       }
     }else{
       const newAmt=changedEnv.mode==='pct'
-        ? Math.round(gross*(changedEnv.val/100))
-        : (idx===0?Math.min(changedEnv.val,opTotal):0);
+        ? flr(gross*(changedEnv.val/100))
+        : (idx===0?flr(Math.min(changedEnv.val,opTotal)):0);
       if(posIdx!==-1){
         if(newAmt>0){curAllocs[posIdx]={envId:changedEnv.id,name:changedEnv.name,amt:newAmt};}
         else{curAllocs.splice(posIdx,1);}
@@ -867,7 +894,16 @@ function cfgBudget(){
         <option value="50"${cur.pool2Pct===50?' selected':''}>50% Khusus / 50% Utama</option>
       </select>
     </label>
-    <label>Kelipatan Bulat Ubah Cash → Saldo (untuk Tabungan Persentase)
+    <label>Satuan Pembulatan Anti-Perakan (Bulat ke Bawah)
+      <select name="roundUnit">
+        <option value="500"${cur.roundUnit===500?' selected':''}>Kelipatan Rp500 (tanpa ratusan ganjil)</option>
+        <option value="1000"${cur.roundUnit===1000?' selected':''}>Kelipatan Rp1.000 (Disarankan — bersih tanpa perakan)</option>
+        <option value="5000"${cur.roundUnit===5000?' selected':''}>Kelipatan Rp5.000 (super rapi, pas uang kertas)</option>
+        <option value="10000"${cur.roundUnit===10000?' selected':''}>Kelipatan Rp10.000 (bulat puluhan ribu)</option>
+      </select>
+    </label>
+    <small style="display:block;margin:-4px 0 8px">Seluruh pembagian Tabungan, Pos Pasti & Pagu otomatis dibulatkan ke bawah ke satuan ini. Sisa peraknya masuk ke bagian <b>Sisa Perak per Rekening</b>.</small>
+    <label>Kelipatan Bulat Ubah Cash → Saldo (untuk Setor Tunai)
       <select name="roundStep">
         <option value="5000"${cur.roundStep===5000?' selected':''}>Kelipatan Rp5.000 (tukar warung / teman)</option>
         <option value="10000"${cur.roundStep===10000?' selected':''}>Kelipatan Rp10.000 (Default — top-up minimarket / agen)</option>
@@ -897,6 +933,7 @@ function cfgBudget(){
         pool1Name:(o.pool1Name||'Dana Cadangan').trim(),
         pool2Name:(o.pool2Name||'Tabungan Skincare').trim(),
         pool2Pct:Number(o.pool2Pct)||0,
+        roundUnit:Number(o.roundUnit)||1000,
         roundStep:Number(o.roundStep)||10000,
         updatedAt:Date.now()
       };
@@ -1003,9 +1040,26 @@ function wkData(w){
     }
   });
 
-  let physCash=0, physSal=0;
+  // Proses perpindahan Sisa Perak (ptx) yang menyentuh wadah operasional minggu ini
+  L('ptx').forEach(r=>{
+    if(r.week!==w) return;
+    if(r.kind==='sweep'){
+      const fw=normW(r.fromWalletId);
+      if(opBals[fw]!==undefined) opBals[fw]-=nn(r.amt);
+    }else if(r.kind==='release'){
+      const tw=normW(r.toWalletId);
+      if(opBals[tw]!==undefined) opBals[tw]+=nn(r.amt);
+    }
+  });
+
+  const ru=getRU(), opPerak={}, opClean={};
+  let physCash=0, physSal=0, opPerakTotal=0;
   Object.entries(opBals).forEach(([id,bal])=>{
     if(wObj(id).kind==='cash') physCash+=bal; else physSal+=bal;
+    const pk=remU(bal,ru);
+    opPerak[id]=pk;
+    opClean[id]=bal>0?(bal-pk):bal;
+    opPerakTotal+=pk;
   });
 
   const unsettledUpfront=upfrontPending + Math.max(0, upfrontKept - setorSettled);
@@ -1037,9 +1091,10 @@ function wkData(w){
   const envReserved=envList.reduce((a,e)=>a+Math.max(0,e.rem),0);
 
   const resBills=L('bill').filter(b=>!b.paid && (b.week===w || mon(b.dueDate)===w)).reduce((a,b)=>a+b.amt,0);
-  const spendable=theo - resBills - envReserved; // Sisa Bebas (keperluan lain & basis Pagu Harian)
+  const spendableRaw=theo - resBills - envReserved;
+  const spendable=spendableRaw>0?flr(spendableRaw,ru):spendableRaw; // Sisa Bebas bulat bersih tanpa perakan
 
-  return{opBals,physCash,physSal,physTotal,inc,incOp,upfront,upfrontConfirmed,upfrontPending,upfrontKept,unsettledUpfront,out,loanOut,resBills,theo,spendable,envList,envAllocTotal,envSpentTotal,envReserved};
+  return{opBals,opClean,opPerak,opPerakTotal,physCash,physSal,physTotal,inc,incOp,upfront,upfrontConfirmed,upfrontPending,upfrontKept,unsettledUpfront,out,loanOut,resBills,theo,spendableRaw,spendable,envList,envAllocTotal,envSpentTotal,envReserved};
 }
 
 function nonOpWalletBals(){
@@ -1075,6 +1130,16 @@ function nonOpWalletBals(){
       if(bals[pw]!==undefined) bals[pw]-=Math.abs(g.amt);
     }
   });
+  L('ptx').forEach(p=>{
+    if(p.kind==='sweep'){
+      const fw=normW(p.fromWalletId), dw=p.destWalletId==='keep'?'keep':normW(p.destWalletId||'w_vault');
+      if(bals[fw]!==undefined && fw!==dw) bals[fw]-=nn(p.amt);
+      if(bals[dw]!==undefined && fw!==dw) bals[dw]+=nn(p.amt);
+    }else if(p.kind==='release'){
+      const fw=normW(p.fromWalletId||'w_vault');
+      if(bals[fw]!==undefined) bals[fw]-=nn(p.amt);
+    }
+  });
   return bals;
 }
 
@@ -1087,32 +1152,39 @@ function weekSavedTotal(w){
 }
 
 function splitSaving(amount){
-  const p2=(getBudgetCfg().pool2Pct)/100;
-  const b=Math.max(0,amount), s=Math.round(b*p2);
-  return[s, b-s]; // [pos khusus, pos utama]
+  const u=getRU(), p2=(getBudgetCfg().pool2Pct)/100;
+  const b=Math.max(0,Math.round(amount||0));
+  const clean=flr(b,u), perak=b-clean;
+  const s=flr(clean*p2,u);
+  return[s, clean-s, perak]; // [pos khusus bulat, pos utama bulat, sisa perak]
 }
 
 function pools(){
-  let sk=0,rs=0;
+  let sk=0,rs=0,perak=0;
   const ws=new Set();
   L('in').forEach(r=>{if(isSaveConf(r)&&((r.saveCash||0)+(r.saveSaldo||0))>0)ws.add(r.week)});
   L('close').forEach(c=>ws.add(c.week));
-  ws.forEach(w=>{const a=splitSaving(weekSavedTotal(w));sk+=a[0];rs+=a[1]});
+  ws.forEach(w=>{const a=splitSaving(weekSavedTotal(w));sk+=a[0];rs+=a[1];perak+=a[2]});
   L('tx').forEach(r=>{if(r.src==='skin')sk-=r.amt});
   L('gtx').forEach(g=>{if(g.pool==='skin')sk-=g.amt;else if(g.pool==='reserve')rs-=g.amt;});
   L('emg').forEach(e=>{if(e.pool==='skin')sk-=e.amt;else rs-=e.amt});
-  return{sk,rs};
+  L('ptx').forEach(p=>{
+    if(p.kind==='sweep') perak+=nn(p.amt);
+    else if(p.kind==='convert'){perak-=nn(p.amt); if(p.toPool==='skin')sk+=nn(p.amt); else if(p.toPool==='reserve')rs+=nn(p.amt);}
+    else if(p.kind==='release') perak-=nn(p.amt);
+  });
+  return{sk,rs,perak};
 }
 
 function suggestUpfront(cashIn,saldoIn,weekKey,excludeId){
   const gross=cashIn+saldoIn;
   if(gross<=0)return 0;
   const cfg=getBudgetCfg();
-  if(cfg.saveMode==='pct')return Math.round(gross*(cfg.savePct/100));
+  if(cfg.saveMode==='pct')return flr(gross*(cfg.savePct/100));
   if(cfg.saveMode==='fixed'){
     const exU=excludeId&&R[excludeId]?((R[excludeId].saveCash||0)+(R[excludeId].saveSaldo||0)):0;
     const rem=Math.max(0,cfg.saveFixed - Math.max(0,wkData(weekKey).upfront - exU));
-    return Math.min(rem,Math.round(gross*0.5));
+    return flr(Math.min(rem,gross*0.5));
   }
   return 0;
 }
@@ -1152,14 +1224,14 @@ function calcDailySafe(w){
   const spentToday=D.envAllocTotal>0?(spentTodayFree+envSpillToday):spentTodayAll;
   const startOfDayPool = D.spendable + spentToday;
   const remActiveDays = Math.max(1, cfg.activeDays - dayIdx);
-  const bufferNominal = Math.max(0, Math.round(startOfDayPool * (cfg.bufferPct / 100)));
+  const bufferNominal = flr(Math.max(0, startOfDayPool) * (cfg.bufferPct / 100));
   const distributablePool = Math.max(0, startOfDayPool - bufferNominal);
-  const dailyCap = Math.max(0, Math.round(distributablePool / remActiveDays));
+  const dailyCap = flr(distributablePool / remActiveDays);
   const remToday = dailyCap - spentToday;
   const overToday = Math.max(0, spentToday - dailyCap);
   const remAfterToday = Math.max(1, cfg.activeDays - (dayIdx + 1));
-  const nextDayPool = Math.max(0, D.spendable - Math.round(Math.max(0, D.spendable) * (cfg.bufferPct / 100)));
-  const tomorrowEst = dayIdx < 6 ? Math.round(nextDayPool / remAfterToday) : 0;
+  const nextDayPool = Math.max(0, D.spendable - flr(Math.max(0, D.spendable) * (cfg.bufferPct / 100)));
+  const tomorrowEst = dayIdx < 6 ? flr(nextDayPool / remAfterToday) : 0;
 
   const effectiveDenom = Math.max(1, D.incOp - D.resBills);
   const pctSpentWeek = D.incOp > 0 ? Math.min(100, Math.round((D.out / effectiveDenom) * 100)) : 0;
@@ -1173,12 +1245,13 @@ function calcDailySafe(w){
 }
 
 const saved=id=>L('gtx').filter(x=>x.goal===id).reduce((a,x)=>a+x.amt,0);
-function weeks(){const ws=Object.values(R).filter(r=>!r.del&&['in','tx','tf','close','loan','bill','emg','etf'].includes(r.type)).map(r=>r.week||mon(r.date||r.dueDate)),cur=mon(td());let a=ws.reduce((m,x)=>x<m?x:m,cur),o=[];for(let i=0;a<=cur&&i<150;i++,a=addD(a,7))o.push(a);return o}
+function weeks(){const ws=Object.values(R).filter(r=>!r.del&&['in','tx','tf','close','loan','bill','emg','etf','ptx'].includes(r.type)).map(r=>r.week||mon(r.date||r.dueDate)),cur=mon(td());let a=ws.reduce((m,x)=>x<m?x:m,cur),o=[];for(let i=0;a<=cur&&i<150;i++,a=addD(a,7))o.push(a);return o}
 
 function savingsBreakdown(){
   const p=pools(), cfg=getBudgetCfg(), items=[];
   if(p.rs>0) items.push({label:cfg.pool1Name+' (Biasa)',val:p.rs});
   if(p.sk>0) items.push({label:cfg.pool2Name+' (Biasa)',val:p.sk});
+  if(p.perak>0) items.push({label:'Celengan Sisa Perak',val:p.perak});
   L('goal').forEach(g=>{const s=saved(g.id);if(s>0)items.push({label:'Goal: '+g.name,val:s})});
   return{items,total:items.reduce((a,x)=>a+x.val,0)};
 }
@@ -1382,7 +1455,7 @@ function addIn(editId){
       const eid=inp.dataset.eid;
       if(!manualEnv.has(eid)){
         const md=inp.dataset.mode, vl=Number(inp.dataset.val)||0;
-        const autoAmt=gross>0?(md==='pct'?Math.round(gross*(vl/100)):Math.min(vl,Math.max(0,opTotal-envTot))):0;
+        const autoAmt=gross>0?(md==='pct'?flr(gross*(vl/100)):flr(Math.min(vl,Math.max(0,opTotal-envTot)))):0;
         inp.value=autoAmt;
       }
       envTot+=nn(inp.value);
@@ -1746,13 +1819,13 @@ function closeBk(){
   const upd=()=>{
     const rcIn=nn($('#cl_c').value), rsIn=nn($('#cl_s').value), isMix=$('#cl_mix').value==='mix';
     const r=calcClose(rcIn,rsIn,isMix);
-    const [sk,rs]=splitSaving(r.totalSaved);
+    const [sk,rs,pk]=splitSaving(r.totalSaved);
     $('#cl_prev').innerHTML=`
       <div class="preview-row"><span>Selisih / Uang Ghoib</span><span class="${r.ghost>0?'pos':r.ghost<0?'neg':''}">${r.ghost>0?'+':''}${rp(r.ghost)}</span></div>
       <div class="preview-row"><span>Bonus Sisa Operasional</span><span class="pos">+ ${rp(r.bonus)}</span></div>
       ${r.shortfall<0?`<div class="preview-row"><span class="neg">Terpakai dari Tabungan Awal</span><span class="neg">${rp(r.shortfall)}</span></div>`:''}
       <div class="preview-row hi"><span>Total Tertabung Minggu Ini</span><span class="pos">${rp(r.totalSaved)}</span></div>
-      <small>↳ ${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}%: ${rp(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)} ${cfg.pool2Pct}%: ${rp(sk)}`:''}</small>
+      <small>↳ ${esc(cfg.pool1Name)}: ${rp(rs)}${cfg.pool2Pct>0?` · ${esc(cfg.pool2Name)}: ${rp(sk)}`:''}${pk>0?` · Sisa Perak: ${rp(pk)}`:''}</small>
     `;
   };
   $('#cl_c').oninput=upd; $('#cl_s').oninput=upd;
@@ -2097,7 +2170,7 @@ function splitBill(){
     const incMe=$('#sb_me').value==='1';
     const people=names.length+(incMe?1:0);
     if(!tot||!names.length){$('#sb_prev').innerHTML='Isi total tagihan & minimal 1 nama teman.';return;}
-    const share=Math.round(tot/people);
+    const share=flr(tot/people)||Math.round(tot/people);
     const myShare=incMe?(tot - share*names.length):0;
     $('#sb_prev').innerHTML=`
       <div class="preview-row"><span>Dibagi Rata (${people} orang)</span><span><b>${rpRaw(share)} / orang</b></span></div>
@@ -2114,7 +2187,7 @@ function splitBill(){
       const incMe=o.includeMe==='1';
       if(!tot||!names.length){e.preventDefault();alert('Total dan minimal 1 nama teman wajib diisi.');return;}
       const dt=o.date||td(), wKey=mon(dt), people=names.length+(incMe?1:0);
-      const share=Math.round(tot/people), myShare=incMe?(tot - share*names.length):0;
+      const share=flr(tot/people)||Math.round(tot/people), myShare=incMe?(tot - share*names.length):0;
       const batchRecs=[];
       names.forEach((nm,i)=>{
         const r={id:Date.now().toString(36)+'s'+i+Math.random().toString(36).slice(2,5),type:'loan',week:wKey,date:dt,person:nm,amt:share,walletId:o.walletId||'w_saldo',paid:false,note:'Patungan'+(o.note?': '+o.note:''),updatedAt:Date.now()+i};
@@ -2379,6 +2452,159 @@ function bindSwipe(){
   });
 }
 
+
+// ===== 19. SISTEM SISA PERAK PER REKENING & CELENGAN PERAK =====
+function getWalletPerakList(w){
+  const targetW=w||wk, D=wkData(targetW), nonOp=nonOpWalletBals(), ru=getRU();
+  const list=[];
+  // Rekening Operasional (minggu targetW)
+  Object.entries(D.opBals).forEach(([id,bal])=>{
+    const pk=remU(bal,ru);
+    if(pk>0) list.push({id,name:wn(id),role:'op',bal,clean:bal-pk,perak:pk});
+  });
+  // Rekening Transit / Parkir (kumulatif)
+  wallets().filter(wl=>wl.role==='transit'&&!wl.arch).forEach(wl=>{
+    const bal=nonOp[wl.id]||0, pk=remU(bal,ru);
+    if(pk>0) list.push({id:wl.id,name:wl.name,role:'transit',bal,clean:bal-pk,perak:pk});
+  });
+  return list;
+}
+
+function nextJarMilestone(cur){
+  const steps=[10000,25000,50000,100000,250000,500000];
+  return steps.find(x=>x>cur) || (Math.ceil((cur+1)/100000)*100000);
+}
+
+// Buka Panel Lengkap Sisa Perak per Rekening & Celengan Perak
+function managePerak(){
+  const w=wk, ru=getRU(), p=pools(), cfg=getBudgetCfg();
+  const list=getWalletPerakList(w);
+  const totWalletPerak=list.reduce((a,x)=>a+x.perak,0);
+  const crackable=flr(p.perak,ru);
+  const mile=nextJarMilestone(p.perak);
+  const jarPct=Math.min(100,Math.round((p.perak/mile)*100));
+
+  const d=$('#dlg');
+  d.innerHTML=`<div>
+    <div class="row" style="margin-top:0">
+      <h3 style="margin:0">Sisa Perak & Celengan Receh</h3>
+      <span class="pill badge-w">Satuan ${rpShort(ru)}</span>
+    </div>
+    <p class="m" style="font-size:.8rem;margin:6px 0 10px">Seluruh alokasi dibulatkan ke bawah per <b>${rpRaw(ru)}</b>. Sisa perak tiap rekening tampil di sini—kamu bebas menabungnya ke Celengan Perak atau membiarkannya tetap di rekening.</p>
+
+    <div class="preview-box" style="margin-top:0">
+      <div class="row" style="margin:0">
+        <div><small>Celengan Sisa Perak (Di Brankas)</small><b class="pos" style="font-size:1.3em">${rp(p.perak)}</b></div>
+        <span class="pill badge-g">${jarPct}% → ${rpShort(mile)}</span>
+      </div>
+      <div class="jar-bar"><i style="width:${jarPct}%"></i></div>
+      <small style="display:block">${crackable>=ru?`Siap dipecahkan bulat <b>${rp(crackable)}</b> ke ${esc(cfg.pool1Name)} / ${esc(cfg.pool2Name)} / Goal!`:`Kumpulkan ${rp(ru-p.perak)} lagi untuk pecah bulat pertama (${rp(ru)}).`}</small>
+      <div class="row" style="margin-top:9px;flex-wrap:wrap">
+        ${crackable>=ru?`<button style="padding:7px 12px;font-size:.79rem" onclick="crackPerakDlg()">Pecahkan Bulat ${rpShort(crackable)}</button>`:''}
+        ${p.perak>0?`<button class="ghost" style="padding:7px 11px;font-size:.79rem" onclick="releasePerakDlg()">Cairkan ke Operasional</button>`:''}
+      </div>
+    </div>
+
+    <div class="row" style="margin:12px 0 6px">
+      <strong style="font-size:.88rem">Sisa Perak di Rekening (${rp(totWalletPerak)})</strong>
+      ${list.length>1?`<button style="padding:5px 10px;font-size:.76rem" onclick="sweepPerakAll()">Tabung Semua</button>`:''}
+    </div>
+    ${list.map(x=>`<div class="perak-row" style="margin:6px 0">
+      <div>
+        <strong>${esc(x.name)} · <span class="wip">${rp(x.perak)}</span></strong>
+        <small>Saldo ${rp(x.bal)} → jadi bulat <b>${rp(x.clean)}</b> jika ditabung</small>
+      </div>
+      <button style="padding:6px 10px;font-size:.76rem" onclick="sweepPerakOne('${x.id}',${x.perak})">Tabung</button>
+    </div>`).join('')||'<div class="empty-chart" style="padding:14px">Semua rekeningmu sudah bulat bersih tanpa sisa perak! ✓</div>'}
+
+    <div class="row" style="margin-top:14px">
+      <button class="ghost" style="flex:1" onclick="cfgBudget()">Ubah Satuan Bulat</button>
+      <button class="ghost" style="flex:1" onclick="$('#dlg').close()">Tutup</button>
+    </div>
+  </div>`;
+  showDlg();
+}
+
+function sweepPerakOne(walletId, amt){
+  const a=nn(amt); if(!a)return;
+  const vaultW=activeWallets().filter(wl=>wl.role==='vault');
+  const destId=vaultW[0]?.id||'keep';
+  put({
+    type:'ptx', kind:'sweep', week:wk, date:td(),
+    fromWalletId:walletId, destWalletId:destId, amt:a,
+    note:`Sapu perak dari ${wn(walletId)}`
+  });
+  if($('#dlg').open) managePerak();
+}
+
+function sweepPerakAll(){
+  const list=getWalletPerakList(wk);
+  if(!list.length) return alert('Semua rekening sudah bulat bersih!');
+  const tot=list.reduce((a,x)=>a+x.perak,0);
+  const vaultW=activeWallets().filter(wl=>wl.role==='vault');
+  const destId=vaultW[0]?.id||'keep';
+  if(!confirm(`Pindahkan seluruh sisa perak (${rpRaw(tot)} dari ${list.length} rekening) ke Celengan Sisa Perak? Saldo rekeningmu akan menjadi bulat bersih tanpa mengurangi Sisa Bebas.`)) return;
+  const batch=[];
+  list.forEach((x,i)=>{
+    const r={
+      id:Date.now().toString(36)+'pk'+i+Math.random().toString(36).slice(2,5),
+      type:'ptx', kind:'sweep', week:wk, date:td(),
+      fromWalletId:x.id, destWalletId:destId, amt:x.perak,
+      note:`Sapu perak dari ${x.name}`, updatedAt:Date.now()+i
+    };
+    R[r.id]=r; batch.push(r);
+  });
+  save(); commitBatch(batch); render();
+  if($('#dlg').open) managePerak();
+}
+
+// Pecahkan Celengan Perak (kelipatan bulat) ke Dana Cadangan / Pos Khusus / langsung ke Goal
+function crackPerakDlg(){
+  const p=pools(), ru=getRU(), cfg=getBudgetCfg();
+  const maxClean=flr(p.perak,ru);
+  if(maxClean<ru) return alert(`Saldo Celengan Perak (${rpRaw(p.perak)}) belum mencapai minimal ${rpRaw(ru)}.`);
+  const goalOpts=L('goal').map(g=>['goal:'+g.id, `Langsung ke Goal: ${g.name}`]);
+  ask(`Pecahkan Celengan Perak (Siap Bulat: ${rp(maxClean)})`,[
+    {k:'amt',l:`Nominal Bulat Dipecahkan (kelipatan ${rpRaw(ru)})`,t:'number',v:maxClean},
+    {k:'target',l:'Pindahkan Ke',o:[
+      ['reserve',`${cfg.pool1Name} (Tabungan Utama)`],
+      ['skin',`${cfg.pool2Name} (Tabungan Khusus)`],
+      ...goalOpts
+    ]}
+  ],o=>{
+    const a=flr(nn(o.amt),ru);
+    if(!a||a>maxClean){alert(`Masukkan kelipatan ${rpRaw(ru)} hingga maks ${rpRaw(maxClean)}.`);return false;}
+    const tgt=o.target||'reserve';
+    if(tgt.startsWith('goal:')){
+      const gid=tgt.slice(5);
+      const batch=[];
+      const r1={id:Date.now().toString(36)+'pc'+Math.random().toString(36).slice(2,5),type:'ptx',kind:'convert',week:wk,date:td(),toPool:'goal',goalId:gid,amt:a,note:'Pecah Celengan Perak ke Goal',updatedAt:Date.now()};
+      const r2={id:Date.now().toString(36)+'pg'+Math.random().toString(36).slice(2,5),type:'gtx',goal:gid,pool:'perak',amt:a,date:td(),note:'Dari Celengan Sisa Perak',updatedAt:Date.now()+1};
+      R[r1.id]=r1; R[r2.id]=r2; batch.push(r1,r2);
+      save(); commitBatch(batch); render();
+    }else{
+      put({type:'ptx',kind:'convert',week:wk,date:td(),toPool:tgt,amt:a,note:`Pecah Celengan Perak ke ${tgt==='skin'?cfg.pool2Name:cfg.pool1Name}`});
+    }
+  });
+}
+
+// Cairkan Celengan Perak kembali ke rekening Operasional jika tidak jadi ditabung
+function releasePerakDlg(){
+  const p=pools();
+  if(p.perak<=0) return alert('Celengan Sisa Perak sedang kosong.');
+  const opW=activeWallets().filter(wl=>wl.role==='op');
+  const vaultW=activeWallets().filter(wl=>wl.role==='vault');
+  ask(`Cairkan Celengan Perak (Maks: ${rp(p.perak)})`,[
+    {k:'amt',l:'Nominal Dicairkan (Rp)',t:'number',v:p.perak},
+    {k:'fromWalletId',l:'Dari Rekening Brankas',o:(vaultW.length?vaultW:activeWallets()).map(w=>[w.id,w.name])},
+    {k:'toWalletId',l:'Kembalikan Ke Rekening Operasional',o:(opW.length?opW:activeWallets()).map(w=>[w.id,w.name])}
+  ],o=>{
+    const a=nn(o.amt);
+    if(!a||a>p.perak){alert('Nominal melebihi isi Celengan Perak.');return false;}
+    put({type:'ptx',kind:'release',week:wk,date:td(),fromWalletId:o.fromWalletId||'w_vault',toWalletId:o.toWalletId||'w_saldo',amt:a,note:'Cairkan Celengan Perak ke Operasional'});
+  });
+}
+
 function buildHistItems(w){
   const H=[];
   L('in').forEach(r=>{
@@ -2403,6 +2629,11 @@ function buildHistItems(w){
   L('loan').forEach(r=>{
     if(r.week!==w)return;
     H.push({kind:'ln',date:r.date,title:`Talangan: ${r.person} (${r.paid?'Lunas':'Belum diganti'})`,sub:`${rp(r.amt)} · ${wn(r.walletId)}${r.note?' · '+r.note:''}`,id:r.id,ts:r.updatedAt,wIds:[normW(r.walletId)],editFn:''});
+  });
+  L('ptx').forEach(r=>{
+    if(r.week!==w)return;
+    const lbl=r.kind==='sweep'?`Sapu Perak: ${wn(r.fromWalletId)} → Celengan`:(r.kind==='convert'?`Pecah Celengan Perak`:`Cairkan Perak → ${wn(r.toWalletId)}`);
+    H.push({kind:'tf',date:r.date,title:lbl,sub:`${rp(r.amt)}${r.note?' · '+r.note:''}`,id:r.id,ts:r.updatedAt,wIds:[normW(r.fromWalletId||r.toWalletId||'w_vault')],editFn:''});
   });
   H.sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
   return H.filter(x=>{
@@ -2547,8 +2778,35 @@ function home(){
   const opEntries=Object.entries(D.opBals);
   if(opEntries.length>0){
     h+=`<div class="wallet-strip">
-      ${opEntries.map(([id,bal])=>`<div class="w-chip"><i class="w-dot" style="background:${wObj(id).kind==='cash'?'#34d399':'#38bdf8'}"></i><div><small>${esc(wn(id))}</small><strong>${rp(bal)}</strong></div></div>`).join('')}
+      ${opEntries.map(([id,bal])=>{
+        const pk=D.opPerak[id]||0, cln=D.opClean[id];
+        return `<div class="w-chip"><i class="w-dot" style="background:${wObj(id).kind==='cash'?'#34d399':'#38bdf8'}"></i><div><small>${esc(wn(id))}</small><strong>${rp(cln)}</strong>${pk>0?`<span class="w-perak-tag">+${rpShort(pk)} perak</span>`:''}</div></div>`;
+      }).join('')}
       <button class="w-chip" style="cursor:pointer;justify-content:center;color:var(--p);font-weight:700;font-size:.8rem" onclick="manageWallets()">+ Rekening</button>
+    </div>`;
+  }
+
+  // Kartu Sisa Perak per Rekening & Celengan Receh (Bebas Ditabung atau Tidak)
+  const wPerakList=getWalletPerakList(w), curPools=pools(), ruNow=getRU();
+  const wPerakSum=wPerakList.reduce((a,x)=>a+x.perak,0);
+  if(wPerakSum>0 || curPools.perak>0){
+    const crackAmt=flr(curPools.perak,ruNow);
+    h+=`<div class="perak-card">
+      <div class="row" style="margin-top:0;flex-wrap:wrap">
+        <div>
+          <small>Sisa Perak per Rekening (Bulat per ${rpShort(ruNow)})</small>
+          <b style="font-size:1.12em">Di Rekening: <span class="wip">${rp(wPerakSum)}</span> <span style="font-weight:500;color:var(--m);font-size:.82em">· Celengan Perak: <span class="pos">${rp(curPools.perak)}</span></span></b>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${wPerakSum>0?`<button style="padding:5px 10px;font-size:.75rem" onclick="sweepPerakAll()">Tabung Semua</button>`:''}
+          ${crackAmt>=ruNow?`<button class="ghost" style="padding:5px 10px;font-size:.75rem" onclick="crackPerakDlg()">Pecah ${rpShort(crackAmt)}</button>`:''}
+          <button class="ghost" style="padding:5px 9px;font-size:.75rem" onclick="managePerak()">Kelola</button>
+        </div>
+      </div>
+      ${wPerakList.length?`<div class="perak-grid">${wPerakList.map(x=>`<div class="perak-row">
+        <div><strong>${esc(x.name)}</strong><small>Bulat ${rp(x.clean)} · <span class="wip">Perak ${rp(x.perak)}</span></small></div>
+        <button class="ghost" style="padding:4px 9px;font-size:.73rem" onclick="sweepPerakOne('${x.id}',${x.perak})">Tabung</button>
+      </div>`).join('')}</div>`:`<small style="display:block;margin-top:4px">Semua rekening sudah bulat bersih! Celengan Perakmu (${rp(curPools.perak)}) siap dikumpulkan atau dipecahkan ke tabungan bulat.</small>`}
     </div>`;
   }
 
@@ -2707,10 +2965,28 @@ function goalsTab(){
       </div>`
     : '';
 
+  const ru=getRU(), crackable=flr(p.perak,ru), mile=nextJarMilestone(p.perak), jarPct=Math.min(100,Math.round((p.perak/mile)*100));
+  const perakJarCard = `<div class="perak-card" style="margin:12px 0">
+    <div class="row" style="margin-top:0;flex-wrap:wrap">
+      <div>
+        <small>Celengan Sisa Perak (Anti-Perakan · Satuan ${rpShort(ru)})</small>
+        <b class="pos" style="font-size:1.25em">${rp(p.perak)}</b>
+      </div>
+      <span class="pill badge-w">${jarPct}% → ${rpShort(mile)}</span>
+    </div>
+    <div class="jar-bar"><i style="width:${jarPct}%"></i></div>
+    <small style="display:block">Dana Cadangan & ${esc(cfg.pool2Name)} selalu bulat bersih per ${rp(ru)}. Sisa perak berkumpul di sini dan bebas kamu pecahkan ke tabungan bulat atau cairkan kembali.</small>
+    <div class="row" style="margin-top:10px;flex-wrap:wrap">
+      ${crackable>=ru?`<button style="padding:7px 12px;font-size:.8rem" onclick="crackPerakDlg()">Pecahkan Bulat ${rpShort(crackable)}</button>`:''}
+      <button class="ghost" style="padding:7px 12px;font-size:.8rem" onclick="managePerak()">Cek Perak Rekening</button>
+      ${p.perak>0?`<button class="ghost" style="padding:7px 12px;font-size:.8rem" onclick="releasePerakDlg()">Cairkan</button>`:''}
+    </div>
+  </div>`;
+
   return hero + syncAlert + `<div class="grid2">
     <div class="card orn-glow" style="--card-glow:rgba(52,211,153,.2)"><div class="stat-top"><small>${esc(cfg.pool1Name)} (${100-cfg.pool2Pct}%)</small><span class="stat-ico ico-mint">${ICONS.cash}</span></div><b>${rp(p.rs)}</b></div>
     <div class="card orn-glow" style="--card-glow:rgba(249,168,212,.24)"><div class="stat-top"><small>${esc(cfg.pool2Name)} (${cfg.pool2Pct}%)</small><span class="stat-ico ico-violet">${ICONS.sparkle}</span></div><b>${rp(p.sk)}</b></div>
-  </div>
+  </div>` + perakJarCard + `
   <div class="acts" style="grid-template-columns:1fr 1fr">
     <button onclick="newGoal()">+ Goal Baru</button>
     <button class="ghost" onclick="emergencyWithdraw()">Jalur Darurat Resmi</button>
@@ -2839,17 +3115,17 @@ function simCalc(){
   const cutPct=Number(s.shockCutPct)||0;
   const effDana=Math.max(0,Math.round(rawDana*(1+cutPct/100))); // cutPct can be -20 or +25
   const upfrontSave=s.saveMode==='pct'
-    ? Math.round(effDana*(Math.max(0,Math.min(70,Number(s.savePct)||0))/100))
-    : (s.saveMode==='fixed'?Math.min(nn(s.saveFixed),effDana):0);
+    ? flr(effDana*(Math.max(0,Math.min(70,Number(s.savePct)||0))/100))
+    : (s.saveMode==='fixed'?flr(Math.min(nn(s.saveFixed),effDana)):0);
   const [saveP2,saveP1]=splitSaving(upfrontSave);
   const bills=nn(s.bills);
   const afterSaveBills=effDana - upfrontSave - bills;
   const opPos=Math.max(0,afterSaveBills);
   const bufferPct=Math.max(0,Math.min(40,Number(s.bufferPct)||0));
-  const bufferAmt=Math.round(opPos*(bufferPct/100));
+  const bufferAmt=flr(opPos*(bufferPct/100));
   const safeOpTotal=Math.max(0,opPos - bufferAmt);
-  const safePerActiveDay=Math.round(safeOpTotal/activeDays);
-  const safePerCalDay=Math.round(safeOpTotal/days);
+  const safePerActiveDay=flr(safeOpTotal/activeDays);
+  const safePerCalDay=flr(safeOpTotal/days);
 
   let itemsTotal=0, topItem={name:'-',sub:0};
   const breakdown=(s.items||[]).map(it=>{
@@ -3052,7 +3328,7 @@ function simApplyToApp(){
     activeDays:Math.max(1,Math.min(7,Number(s.activeDays)||5)),
     bufferPct:nextBuf,
     pool1Name:cur.pool1Name,pool2Name:cur.pool2Name,pool2Pct:cur.pool2Pct,
-    roundStep:cur.roundStep,
+    roundUnit:cur.roundUnit,roundStep:cur.roundStep,
     updatedAt:Date.now()
   };
   R['cfg_budget']=newCfg; save(); push(newCfg);
@@ -3322,7 +3598,8 @@ function more(){
   <div class="card"><div class="row"><div><b>Pos Alokasi Pasti Kepake</b><small>${activeEnvs().length} pos aktif (pisahkan dana wajib & sisa bebas)</small></div><button class="ghost" onclick="manageEnvs()">Kelola Pos</button></div></div>
   <div class="card"><div class="row"><div><b>Laporan Bulanan & Gambar PNG</b><small>Bandingkan belanja vs bulan lalu & bagikan kartu ringkasan</small></div><button class="ghost" onclick="monthlyReport()">Buka</button></div></div>
   <div class="card"><div class="row"><div><b>Rekening & Wadah Berlabel</b><small>${activeWallets().length} wadah aktif (Operasional, Brankas, Transit)</small></div><button class="ghost" onclick="manageWallets()">Kelola</button></div></div>
-  <div class="card"><div class="row"><div><b>Strategi & Pos Tabungan</b><small>${cutDesc} · ${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}% / ${esc(cfg.pool2Name)} ${cfg.pool2Pct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
+  <div class="card"><div class="row"><div><b>Strategi & Pembulatan Anti-Perakan</b><small>${cutDesc} · Bulat ke bawah per ${rp(cfg.roundUnit)} · ${esc(cfg.pool1Name)} ${100-cfg.pool2Pct}% / ${esc(cfg.pool2Name)} ${cfg.pool2Pct}%</small></div><button class="ghost" onclick="cfgBudget()">Ubah</button></div></div>
+  <div class="card"><div class="row"><div><b>Sisa Perak & Celengan Receh</b><small>Kelola sisa perak di tiap rekening & pecahkan ke tabungan bulat</small></div><button class="ghost" onclick="managePerak()">Buka</button></div></div>
   <div class="card"><div class="row"><b>Kategori Pengeluaran</b><button onclick="editCat()">+ Tambah</button></div>${cats().map(c=>`<div class="row"><span>${esc(c.name)} ${c.arch?'<small>(arsip)</small>':''}</span><button class="ghost" onclick="editCat('${c.id}')">Edit</button></div>`).join('')}</div>
   <div class="card"><b>Backup & Ekspor</b><div class="acts" style="grid-template-columns:repeat(3,1fr)"><button class="ghost" onclick="expJson()">Export JSON</button><button class="ghost" onclick="$('#imp').click()">Import JSON</button><button class="ghost" onclick="expCsv()">Export CSV</button></div></div>`;
 }
@@ -3346,7 +3623,8 @@ function expCsv(){const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;retu
  L('tx').forEach(r=>o.push(['Pengeluaran',r.date,r.week,cn(r.cat)+(r.note?' - '+r.note:''),r.src==='skin'?cfg.pool2Name:wn(r.method),r.amt]));
  L('tf').forEach(r=>o.push(['Tukar',r.date,mon(r.date),wn(r.from)+'->'+wn(r.to)+' admin '+(r.fee||0),'',r.amt]));
  L('loan').forEach(r=>o.push(['Talangan',r.date,r.week,r.person+(r.paid?' (Lunas)':' (Belum)'),wn(r.walletId),r.amt]));
- L('close').forEach(c=>{const tot=weekSavedTotal(c.week),a=splitSaving(tot);o.push(['Tutup Buku','',c.week,`Total Tabung ${tot} (${cfg.pool2Name} ${a[0]} / ${cfg.pool1Name} ${a[1]})`,'Bonus C'+c.rc+' S'+c.rs,tot])});
+ L('ptx').forEach(p=>o.push(['Sisa Perak',p.date,p.week,p.note||p.kind,wn(p.fromWalletId||p.toWalletId||'w_vault'),p.amt]));
+ L('close').forEach(c=>{const tot=weekSavedTotal(c.week),a=splitSaving(tot);o.push(['Tutup Buku','',c.week,`Total Tabung ${tot} (${cfg.pool2Name} ${a[0]} / ${cfg.pool1Name} ${a[1]}${a[2]>0?' / Perak '+a[2]:''})`,'Bonus C'+c.rc+' S'+c.rs,tot])});
  dl('laporan-'+td()+'.csv',o.map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
 init();
 </script>
